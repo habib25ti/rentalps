@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="utf-8">
@@ -7,6 +7,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="" name="keywords">
     <meta content="" name="description">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Favicon -->
     @php($brandFavicon = \App\Support\Branding::logoUrl())
@@ -15,8 +16,8 @@
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <!-- Icon Font Stylesheet -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
@@ -32,23 +33,21 @@
     <link href="{{ asset ('assets/css/style.css')}}" rel="stylesheet">
     @include('layout.animasi-head')
     @livewireStyles
+
+    <!-- Dashboard theme (dark monochrome, loaded last so it wins over legacy light theme) -->
+    <link href="{{ asset('assets/css/dashboard.css') }}?v=1" rel="stylesheet">
 </head>
 
 <body class="app-body">
+    <a href="#main-content" class="app-skip-link">Lewati ke konten utama</a>
+
     <div class="app-shell position-relative d-flex p-0">
-        <!-- Spinner Start -->
-        <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                <span class="sr-only">Loading...</span>
-            </div>
-        </div>
-        <!-- Spinner End -->
-
-
         <!-- Sidebar Start -->
         @include('layout.sidebar')
         <!-- Sidebar End -->
 
+        <!-- Mobile sidebar backdrop -->
+        <div class="app-sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
         <!-- Content Start -->
         <div class="content">
@@ -56,11 +55,11 @@
             @include('layout.navbar')
             <!-- Navbar End -->
 
-
-            <!-- Sale & Revenue Start -->
-            
-                    @yield('content')
-            <!-- Sale & Revenue End -->
+            <!-- Page Content Start -->
+            <main id="main-content" class="app-main" tabindex="-1">
+                @yield('content')
+            </main>
+            <!-- Page Content End -->
 
             <!-- Footer Start -->
             @include('layout.footer')
@@ -68,10 +67,28 @@
         </div>
         <!-- Content End -->
 
-
         <!-- Back to Top -->
-        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" aria-label="Kembali ke atas"><i class="bi bi-arrow-up"></i></a>
     </div>
+
+    @if (session('login_success'))
+        <div class="app-toast" id="appToast" role="status" aria-live="polite" data-autohide="5200">
+            <span class="app-toast-icon" aria-hidden="true"><i class="fa fa-check"></i></span>
+            <span class="app-toast-copy">
+                <strong>Login berhasil</strong>
+                <span>{{ session('login_success') }}</span>
+            </span>
+            <button type="button" class="app-toast-close" aria-label="Tutup notifikasi">
+                <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+    @endif
+
+    <!-- Page navigation skeleton (covers the content while a link loads) -->
+    @include('layout.nav-skeleton')
+
+    <!-- Thin progress bar for Livewire requests -->
+    <div class="app-progress" id="appProgress" aria-hidden="true"><span></span></div>
 
     <!-- JavaScript Libraries -->
     <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
@@ -88,6 +105,9 @@
     <script src="{{ asset ('assets/js/main.js')}}"></script>
     @include('layout.animasi-scripts')
     @livewireScripts
+
+    <!-- Dashboard interactions -->
+    <script src="{{ asset('assets/js/dashboard.js') }}?v=1"></script>
 </body>
 
 </html>

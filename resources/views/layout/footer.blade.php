@@ -1,10 +1,12 @@
-<footer class="footer text-center">
+@php($tahunSekarang = date('Y'))
+<footer class="footer">
     <div class="footer-inner">
         <div>
-            &copy; {{ date('Y') }} <a href="{{ route('beranda') }}">{{ config('psone.nama_usaha') }}</a>. All rights reserved.
+            &copy; {{ $tahunSekarang }} <a href="{{ route('beranda') }}">{{ config('psone.nama_usaha') }}</a>. All rights reserved.
         </div>
-        <div>
-            Rental Playstation Dashboard
+        <div class="footer-meta">
+            <span class="footer-dot" aria-hidden="true"></span>
+            <span>Rental Playstation Dashboard</span>
         </div>
     </div>
 </footer>

@@ -23,6 +23,7 @@ class LoginController extends Controller
         ]);
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+            $request->session()->flash('login_success', 'Selamat datang, ' . auth()->user()->name . '!');
 
             return redirect()->intended(route('beranda'));
         }
