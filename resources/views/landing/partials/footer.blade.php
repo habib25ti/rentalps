@@ -69,7 +69,7 @@
                 @endif
                 <span class="rgh-footer-hours">
                     <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                    <span>{{ $jamOperasional ?? '08.00 – 04.00 WIB' }}</span>
+                    <span>{{ $jamOperasional ?? '08.00 – 24.00 WIB' }}</span>
                 </span>
             </div>
         </div>
