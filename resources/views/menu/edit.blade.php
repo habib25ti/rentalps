@@ -1,12 +1,12 @@
-<x-app-popover
-    id="menuEditPopover"
+<x-app-drawer
+    id="menuEditDrawer"
     title="Edit Menu"
-    subtitle="Ubah detail menu langsung dari kartu foto."
+    subtitle="Ubah detail menu tanpa meninggalkan daftar."
     icon="fa fa-pen"
     :open="$editPage"
     close-action="batal"
-    anchor="menu-image-{{ $menu_id }}"
-    :width="440">
+    side="right"
+    size="lg">
 
     <form wire:submit.prevent class="app-form">
         @include('menu.form')
@@ -20,4 +20,4 @@
             <span wire:loading wire:target="update">Menyimpan...</span>
         </button>
     </x-slot:footer>
-</x-app-popover>
+</x-app-drawer>

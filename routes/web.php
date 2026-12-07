@@ -35,13 +35,9 @@ Route::get('users', function(){
     return view('users.index');
 })->name('users')->middleware(['auth', 'role:kasir']);
 
-// Pengaturan brand (logo) — hanya kasir. Logo disimpan sebagai file, bukan tabel baru.
+// Identitas brand — logo adalah satu aset bersama yang dipakai landing & dashboard.
 Route::get('pengaturan', [PengaturanController::class, 'index'])
     ->name('pengaturan')->middleware(['auth', 'role:kasir']);
-Route::post('pengaturan/logo', [PengaturanController::class, 'simpanLogo'])
-    ->name('pengaturan.logo')->middleware(['auth', 'role:kasir']);
-Route::post('pengaturan/logo/hapus', [PengaturanController::class, 'hapusLogo'])
-    ->name('pengaturan.logo.hapus')->middleware(['auth', 'role:kasir']);
 Route::get('playstation', function(){
     return view('playstation.index');
 })->name('playstation')->middleware('auth');

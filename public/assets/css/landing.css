@@ -2152,6 +2152,102 @@ a.rgh-contact-item:hover {
     }
 }
 
+/* ---------------------------------------------------------------------
+   Scroll depth: subtle parallax, pinned packages, horizontal menu
+   --------------------------------------------------------------------- */
+
+[data-rgh-parallax] {
+    transform: translate3d(0, var(--rgh-parallax-y, 0px), 0);
+    will-change: transform;
+}
+
+.rgh-unit-media {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    overflow: hidden;
+    border: 1px solid var(--rgh-border);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--rgh-muted-2);
+    font-size: 0.7rem;
+}
+
+.rgh-unit-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rgh-pin {
+    position: relative;
+}
+
+.rgh-pin-sticky {
+    position: sticky;
+    top: 96px;
+}
+
+.rgh-pin-track {
+    transform: translate3d(0, var(--rgh-pin-y, 0px), 0);
+    will-change: transform;
+}
+
+.rgh-menu-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    padding-bottom: 8px;
+    scrollbar-color: var(--rgh-border-strong) transparent;
+    scrollbar-width: thin;
+}
+
+.rgh-menu-scroll::-webkit-scrollbar {
+    height: 6px;
+}
+
+.rgh-menu-scroll::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    background: var(--rgh-border-strong);
+}
+
+.rgh-menu-grid {
+    grid-auto-flow: column;
+    grid-auto-columns: 420px;
+    grid-template-columns: none;
+}
+
+@media (max-width: 900px) {
+    .rgh-pin {
+        min-height: 0 !important;
+    }
+
+    .rgh-pin-sticky {
+        position: static;
+    }
+
+    .rgh-pin-track {
+        transform: none;
+        will-change: auto;
+    }
+
+    .rgh-menu-grid {
+        grid-auto-columns: auto;
+        grid-auto-flow: row;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .rgh-menu-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
@@ -2168,5 +2264,19 @@ a.rgh-contact-item:hover {
     .rgh-js .rgh-reveal {
         opacity: 1;
         transform: none;
+    }
+
+    .rgh-pin {
+        min-height: 0 !important;
+    }
+
+    .rgh-pin-sticky {
+        position: static;
+    }
+
+    [data-rgh-parallax],
+    .rgh-pin-track {
+        transform: none !important;
+        will-change: auto;
     }
 }

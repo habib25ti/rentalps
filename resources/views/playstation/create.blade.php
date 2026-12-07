@@ -11,9 +11,13 @@
         <div class="app-form-grid">
             <div class="app-form-field">
                 <label for="Type" class="form-label">Type</label>
-                <input type="text" class="form-control @error('Type') is-invalid @enderror" wire:model="Type"
-                    id="Type" value="{{ old('Type') }}" placeholder="Contoh: PS5 Disc"
+                <select class="form-select @error('Type') is-invalid @enderror" wire:model="Type" id="Type"
                     aria-invalid="{{ $errors->has('Type') ? 'true' : 'false' }}">
+                    <option value="">-- Pilih type --</option>
+                    @foreach ($types as $type)
+                        <option value="{{ $type }}">{{ $type }}</option>
+                    @endforeach
+                </select>
                 @error('Type')
                     <div class="app-form-error">{{ $message }}</div>
                 @enderror

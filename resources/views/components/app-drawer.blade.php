@@ -6,13 +6,14 @@
     'closeAction' => null,
     'icon' => null,
     'size' => 'md',
+    'side' => 'left',
 ])
 
 @if ($open)
     <div class="app-overlay-backdrop app-drawer-backdrop" aria-hidden="true"
         @if ($closeAction) wire:click="{{ $closeAction }}" @endif></div>
 
-    <aside id="{{ $id }}" class="app-drawer app-drawer--{{ $size }}" role="dialog" aria-modal="true"
+    <aside id="{{ $id }}" class="app-drawer app-drawer--{{ $size }} {{ $side === 'right' ? 'app-drawer--right' : '' }}" role="dialog" aria-modal="true"
         aria-labelledby="{{ $id }}Title" data-app-overlay data-app-drawer>
         <header class="app-overlay-head">
             <div class="app-overlay-heading">

@@ -5,6 +5,9 @@ namespace App\Livewire;
 use App\Livewire\Concerns\ChecksRole;
 use App\Models\Playstation;
 use App\Models\Transaksi;
+use Database\Seeders\PlaystationSeeder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithoutUrlPagination;
@@ -26,6 +29,9 @@ class PlaystationComponent extends Component
             $terisi = Transaksi::tumpang($sekarang, $sekarang->copy()->addMinute())->pluck('playstation_id');
             $data['playstation'] = Playstation::whereNotIn('id', $terisi)->paginate(10);
         }
+        // Tipe berasal dari data default seeder, bukan input bebas kasir.
+        $data['types'] = PlaystationSeeder::types();
+
         return view('livewire.playstation-component', $data);
     }
     public function create()
@@ -38,7 +44,7 @@ class PlaystationComponent extends Component
         $this->hanyaKasir();
         // $this->reset();
         $this->validate([
-            'Type' => 'required',
+            'Type' => ['required', Rule::in(PlaystationSeeder::types())],
             'no_seri' => 'required',
             'foto' => 'required|image',
             'harga_sewa' => 'required|integer|min:0',
@@ -46,6 +52,7 @@ class PlaystationComponent extends Component
             'daftar_game' => 'nullable|max:500',
         ], [
             'Type.required' => 'Type Tidak Boleh Kosong!',
+            'Type.in' => 'Type Tidak Tersedia!',
             'no_seri.required' => 'Serial Number Tidak Boleh Kosong!',
             'harga_sewa.required' => 'Harga per Jam Tidak Boleh Kosong!',
             'harga_sewa.integer' => 'Harga per Jam harus berupa angka!',
@@ -84,37 +91,39 @@ class PlaystationComponent extends Component
     public function update()
     {
         $this->hanyaKasir();
-        $playstation = Playstation::find($this->id);
-        if (empty($this->foto)) {
-            $playstation->update([
-                'user_id' => auth()->user()->id,
-                'Type' => $this->Type,
-                'no_seri' => $this->no_seri,
-                'harga_sewa' => $this->harga_sewa,
-                'fasilitas' => $this->fasilitas,
-                'daftar_game' => $this->daftar_game,
-            ]);
-        } else {
-            unlink(public_path('storage/playstation/' . $playstation->foto));
-            $this->foto->storeAs('public/playstation', $this->foto->hashName());
-            $playstation->update([
-                'user_id' => auth()->user()->id,
-                'Type' => $this->Type,
-                'no_seri' => $this->no_seri,
-                'foto' => $this->foto->hashName(),
-                'harga_sewa' => $this->harga_sewa,
-                'fasilitas' => $this->fasilitas,
-                'daftar_game' => $this->daftar_game,
-            ]);
-        }
+
+        // Kasir hanya mengubah harga sewa dan fasilitas; tipe/serial/game/foto
+        // dari data default tidak boleh diubah lewat form ini.
+        $this->validate([
+            'harga_sewa' => 'required|integer|min:0',
+            'fasilitas' => 'nullable|max:255',
+        ], [
+            'harga_sewa.required' => 'Harga per Jam Tidak Boleh Kosong!',
+            'harga_sewa.integer' => 'Harga per Jam harus berupa angka!',
+            'harga_sewa.min' => 'Harga per Jam tidak boleh negatif!',
+        ]);
+
+        $playstation = Playstation::findOrFail($this->id);
+        $playstation->update([
+            'harga_sewa' => $this->harga_sewa,
+            'fasilitas' => $this->fasilitas,
+        ]);
+
         session()->flash('success', 'Berhasil Data diubah');
         $this->reset();
     }
     public function destroy($id)
     {
         $this->hanyaKasir();
-        $playstation = Playstation::find($id);
-        unlink(public_path('storage/playstation/' . $playstation->foto));
+        $playstation = Playstation::findOrFail($id);
+
+        if ($playstation->foto) {
+            $path = 'playstation/' . $playstation->foto;
+            if (Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+
         $playstation->delete();
         session()->flash('success', 'Berhasil Dihapus');
         $this->reset();

@@ -346,6 +346,16 @@ body.app-body .sidebar {
     transition: margin-left 0.28s var(--rg-ease), transform 0.28s var(--rg-ease);
 }
 
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body.app-body .sidebar {
+        background: rgba(10, 10, 10, 0.8) !important;
+        border-right-color: rgba(255, 255, 255, 0.13);
+        box-shadow: 18px 0 50px rgba(0, 0, 0, 0.4) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        backdrop-filter: blur(18px) saturate(140%);
+    }
+}
+
 .app-sidebar-inner {
     display: flex;
     flex-direction: column;
@@ -594,11 +604,17 @@ body.app-body .content .navbar {
     height: var(--rg-navbar-height);
     margin: 0;
     padding: 0 28px !important;
-    background: rgba(5, 5, 5, 0.84) !important;
-    border-bottom: 1px solid var(--rg-border);
-    box-shadow: none;
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+    background: rgba(5, 5, 5, 0.82) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body.app-body .content .navbar {
+        background: #050505 !important;
+    }
 }
 
 body.app-body .content .navbar .navbar-brand {
@@ -2354,6 +2370,14 @@ body.app-overlay-open {
     width: min(520px, calc(100vw - 24px));
 }
 
+.app-drawer--right {
+    right: 0;
+    left: auto;
+    border-right: 0;
+    border-left: 1px solid var(--rg-border);
+    animation-name: app-drawer-in-right;
+}
+
 .app-popover {
     position: fixed;
     top: 120px;
@@ -2509,6 +2533,11 @@ body.app-overlay-open {
 
 @keyframes app-drawer-in {
     from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes app-drawer-in-right {
+    from { transform: translateX(100%); }
     to { transform: translateX(0); }
 }
 
@@ -2970,9 +2999,11 @@ body.app-body .app-panel.is-loading .app-table-foot {
     /* Overlays become full-width sheets */
     .app-drawer,
     .app-drawer--md,
-    .app-drawer--lg {
+    .app-drawer--lg,
+    .app-drawer--right {
         width: 100%;
         border-right: 0;
+        border-left: 0;
     }
 
     .app-popover {

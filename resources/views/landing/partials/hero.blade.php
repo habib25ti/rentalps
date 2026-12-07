@@ -1,9 +1,9 @@
 <section class="rgh-hero" id="home">
     <div class="rgh-hero-bg" aria-hidden="true">
-        <span class="rgh-grid"></span>
-        <span class="rgh-orb rgh-orb-one"></span>
-        <span class="rgh-orb rgh-orb-two"></span>
-        <span class="rgh-noise"></span>
+        <span class="rgh-grid" data-rgh-parallax="8"></span>
+        <span class="rgh-orb rgh-orb-one" data-rgh-parallax="-16"></span>
+        <span class="rgh-orb rgh-orb-two" data-rgh-parallax="14"></span>
+        <span class="rgh-noise" data-rgh-parallax="5"></span>
     </div>
 
     <div class="rgh-container rgh-hero-grid">
@@ -94,15 +94,15 @@
                 </div>
             </div>
 
-            <div class="rgh-art-chip chip-one">
+            <div class="rgh-art-chip chip-one" data-rgh-parallax="10">
                 <i class="fa-solid fa-bolt" aria-hidden="true"></i>
                 Next-gen ready
             </div>
-            <div class="rgh-art-chip chip-two">
+            <div class="rgh-art-chip chip-two" data-rgh-parallax="-9">
                 <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
                 PS4 &amp; PS5
             </div>
-            <div class="rgh-art-chip chip-three">
+            <div class="rgh-art-chip chip-three" data-rgh-parallax="7">
                 <i class="fa-solid fa-clock" aria-hidden="true"></i>
                 {{ $jamBooking }}
             </div>

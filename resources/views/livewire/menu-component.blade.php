@@ -47,17 +47,12 @@
                         <tr wire:key="menu-{{ $data->id }}">
                             <th scope="row" data-label="No">{{ $menu->firstItem() + $loop->index }}</th>
                             <td data-label="Foto">
-                                <div class="app-thumb" data-anchor-target="menu-image-{{ $data->id }}">
+                                <div class="app-thumb">
                                     @if ($data->foto)
                                         <img src="{{ asset('storage/menu/' . $data->foto) }}" alt="{{ $data->nama }}">
                                     @else
                                         <span class="app-thumb-empty"><i class="fa fa-image" aria-hidden="true"></i></span>
                                     @endif
-                                    <button type="button" class="app-thumb-edit"
-                                        wire:click="edit({{ $data->id }})"
-                                        aria-label="Edit menu {{ $data->nama }}">
-                                        <i class="fa fa-pen" aria-hidden="true"></i>
-                                    </button>
                                 </div>
                             </td>
                             <td data-label="Nama"><span class="app-cell-strong">{{ $data->nama }}</span></td>
@@ -74,6 +69,11 @@
                             </td>
                             <td data-label="Aksi" class="text-end">
                                 <div class="app-row-actions">
+                                    <button class="btn btn-secondary btn-sm"
+                                        wire:click="edit({{ $data->id }})"
+                                        aria-label="Edit menu {{ $data->nama }}">
+                                        <i class="fa fa-pen" aria-hidden="true"></i> Edit
+                                    </button>
                                     <button class="btn btn-danger btn-sm"
                                         wire:click="destroy({{ $data->id }})"
                                         wire:confirm="Hapus menu {{ $data->nama }}?">

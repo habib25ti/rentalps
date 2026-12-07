@@ -55,20 +55,22 @@
                             <td data-label="Serial Number">{{ $data->no_seri }}</td>
                             <td data-label="Harga / Jam"><span class="app-cell-strong">@rupiah($data->harga_sewa)</span></td>
                             <td data-label="Foto">
-                                <div class="app-thumb" data-anchor-target="ps-image-{{ $data->id }}">
-                                    <img src="{{ asset('storage/playstation/' . $data->foto) }}" alt="{{ $data->Type }}">
-                                    @if (auth()->user()->role === 'kasir')
-                                        <button type="button" class="app-thumb-edit"
-                                            wire:click="edit({{ $data->id }})"
-                                            aria-label="Edit unit {{ $data->Type }}">
-                                            <i class="fa fa-pen" aria-hidden="true"></i>
-                                        </button>
+                                <div class="app-thumb">
+                                    @if ($data->foto)
+                                        <img src="{{ asset('storage/playstation/' . $data->foto) }}" alt="{{ $data->Type }}">
+                                    @else
+                                        <span class="app-thumb-empty"><i class="fa fa-image" aria-hidden="true"></i></span>
                                     @endif
                                 </div>
                             </td>
                             @if (auth()->user()->role === 'kasir')
                                 <td data-label="Aksi" class="text-end">
                                     <div class="app-row-actions">
+                                        <button class="btn btn-secondary btn-sm"
+                                            wire:click="edit({{ $data->id }})"
+                                            aria-label="Edit unit {{ $data->Type }}">
+                                            <i class="fa fa-pen" aria-hidden="true"></i> Edit
+                                        </button>
                                         <a class="btn btn-secondary btn-sm" target="_blank"
                                             href="{{ route('unit.extend', $data->id) }}">
                                             <i class="fa fa-link" aria-hidden="true"></i> Link Extend

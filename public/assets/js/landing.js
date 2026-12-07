@@ -128,4 +128,97 @@
             navObserver.observe(section);
         });
     }
+
+    /* Scroll-linked depth ------------------------------------------------ */
+    var hero = document.querySelector(".rgh-hero");
+    var parallaxItems = document.querySelectorAll("[data-rgh-parallax]");
+    var pin = document.querySelector("[data-rgh-pin]");
+    var pinSticky = pin ? pin.querySelector(".rgh-pin-sticky") : null;
+    var pinTrack = pin ? pin.querySelector("[data-rgh-pin-track]") : null;
+    var menuScroll = document.querySelector("[data-rgh-menu-scroll]");
+    var frame = window.requestAnimationFrame || function (callback) { callback(); };
+    var scheduled = false;
+
+    function reducedMotion() {
+        return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    function measurePin() {
+        if (!pin || !pinSticky || reducedMotion() || window.innerWidth <= 900) {
+            if (pin) {
+                pin.style.minHeight = "";
+            }
+            return;
+        }
+
+        var distance = clamp(pinSticky.offsetHeight * 0.28, 120, 220);
+        pin.style.minHeight = Math.round(pinSticky.offsetHeight + distance) + "px";
+    }
+
+    function updateScrollEffects() {
+        if (reducedMotion()) {
+            parallaxItems.forEach(function (item) {
+                item.style.removeProperty("--rgh-parallax-y");
+            });
+            if (pinTrack) {
+                pinTrack.style.removeProperty("--rgh-pin-y");
+            }
+            return;
+        }
+
+        if (hero && parallaxItems.length) {
+            var heroRect = hero.getBoundingClientRect();
+            var heroProgress = clamp(-heroRect.top / Math.max(hero.offsetHeight, 1), 0, 1);
+
+            parallaxItems.forEach(function (item) {
+                var speed = parseFloat(item.getAttribute("data-rgh-parallax")) || 0;
+                item.style.setProperty("--rgh-parallax-y", (heroProgress * speed).toFixed(1) + "px");
+            });
+        }
+
+        if (pin && pinSticky && pinTrack && window.innerWidth > 900) {
+            var pinTop = pin.getBoundingClientRect().top + window.scrollY;
+            var pinTravel = Math.max(pin.offsetHeight - pinSticky.offsetHeight, 1);
+            var pinProgress = clamp(
+                (window.scrollY + window.innerHeight * 0.3 - pinTop) / pinTravel,
+                0,
+                1
+            );
+            pinTrack.style.setProperty("--rgh-pin-y", (-pinProgress * 22).toFixed(1) + "px");
+        }
+
+        if (menuScroll && window.innerWidth > 900) {
+            var overflow = menuScroll.scrollWidth - menuScroll.clientWidth;
+            if (overflow > 0) {
+                var menuTop = menuScroll.getBoundingClientRect().top + window.scrollY;
+                var menuStart = menuTop - window.innerHeight * 0.65;
+                var menuTravel = Math.max(menuScroll.offsetHeight, 1);
+                var menuProgress = clamp((window.scrollY - menuStart) / menuTravel, 0, 1);
+                menuScroll.scrollLeft = overflow * menuProgress;
+            }
+        }
+    }
+
+    function scheduleScrollEffects() {
+        if (scheduled) {
+            return;
+        }
+        scheduled = true;
+        frame(function () {
+            scheduled = false;
+            updateScrollEffects();
+        });
+    }
+
+    measurePin();
+    updateScrollEffects();
+    window.addEventListener("scroll", scheduleScrollEffects, { passive: true });
+    window.addEventListener("resize", function () {
+        measurePin();
+        scheduleScrollEffects();
+    });
 })();
