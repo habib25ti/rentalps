@@ -164,9 +164,7 @@
                     <p class="auth-switch">Sudah punya akun? <a href="{{ route('login') }}">Masuk</a></p>
                 </form>
 
-                <div class="auth-back">
-                    <a href="{{ route('landing') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i>Kembali ke beranda</a>
-                </div>
+
             </div>
         </main>
     </div>

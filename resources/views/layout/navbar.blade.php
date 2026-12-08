@@ -1,16 +1,15 @@
 @php
     $ruteAktif = request()->route()?->getName();
     $halaman = [
-        'beranda' => ['Dashboard', 'Ringkasan', 'Utama'],
-        'playstation' => ['Playstation', 'Inventaris unit', 'Utama'],
-        'transaksi' => ['Transaksi', 'Riwayat & konfirmasi', 'Utama'],
-        'jadwal' => ['Jadwal Unit', 'Ketersediaan slot', 'Utama'],
-        'katalog' => ['Katalog', 'Tampilan publik', 'Utama'],
+        'beranda' => ['Dashboard', 'Overview', 'Utama'],
+        'playstation' => ['Playstation', 'Inventaris ', 'Operasional'],
+        'transaksi' => ['Transaksi', 'Riwayat', 'Utama'],
+        'jadwal' => ['Jadwal Unit', ' Slot', 'Utama'],
+        'katalog' => ['Katalog', 'Produk', 'Utama'],
         'laporan' => ['Laporan Transaksi', 'Rekap pendapatan', 'Administrasi'],
         'users' => ['User', 'Manajemen akun', 'Administrasi'],
-        'pengaturan' => ['Pengaturan Brand', 'Identitas usaha', 'Administrasi'],
-        'menu' => ['Menu', 'Menu & stok', 'Operasional'],
-        'pesanan' => ['Pesanan', 'Antrean pesanan', 'Operasional'],
+        'menu' => ['Menu', 'Stok', 'Operasional'],
+        'pesanan' => ['Pesanan', 'Antrean', 'Operasional'],
     ];
     [$judulHalaman, $deskripsiHalaman, $grupHalaman] = $halaman[$ruteAktif] ?? ['Dashboard', 'Ringkasan', 'Utama'];
 @endphp
@@ -30,45 +29,7 @@
         <input class="form-control" type="search" placeholder="Cari..." aria-label="Pencarian">
     </form>
     <div class="navbar-nav align-items-center ms-auto">
-        <div class="nav-item dropdown">
-            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-label="Pesan">
-                <i class="fa fa-envelope me-lg-2" aria-hidden="true"></i>
-                <span class="d-none d-lg-inline-flex">Message</span>
-            </a>
-            <div class="dropdown-menu dropdown-menu-end m-0">
-                <a href="#" class="dropdown-item">
-                    <div class="app-msg-item">
-                        <span class="app-avatar app-avatar-sm" aria-hidden="true">JD</span>
-                        <div class="app-msg-copy">
-                            <h6>Jhon send you a message</h6>
-                            <small>15 minutes ago</small>
-                        </div>
-                    </div>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="#" class="dropdown-item">
-                    <div class="app-msg-item">
-                        <span class="app-avatar app-avatar-sm" aria-hidden="true">SA</span>
-                        <div class="app-msg-copy">
-                            <h6>Sarah send you a message</h6>
-                            <small>28 minutes ago</small>
-                        </div>
-                    </div>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="#" class="dropdown-item">
-                    <div class="app-msg-item">
-                        <span class="app-avatar app-avatar-sm" aria-hidden="true">MP</span>
-                        <div class="app-msg-copy">
-                            <h6>Michael send you a message</h6>
-                            <small>1 hour ago</small>
-                        </div>
-                    </div>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="#" class="dropdown-item text-center">See all message</a>
-            </div>
-        </div>
+
 
         <div class="nav-item dropdown">
             <a href="#" class="nav-link dropdown-toggle app-user-trigger" data-bs-toggle="dropdown" aria-label="Menu pengguna">
@@ -79,10 +40,7 @@
                 </span>
             </a>
             <div class="dropdown-menu dropdown-menu-end m-0">
-                <a href="{{ route('landing') }}" class="dropdown-item"><i class="fa fa-external-link-alt" aria-hidden="true"></i>Lihat Landing Page</a>
-                @if (auth()->user()->role === 'kasir')
-                    <a href="{{ route('pengaturan') }}" class="dropdown-item"><i class="fa fa-image" aria-hidden="true"></i>Pengaturan Brand</a>
-                @endif
+                <a href="{{ route('landing') }}" class="dropdown-item"><i class="fa fa-external-link-alt" aria-hidden="true"></i>Landing Page</a>
                 <a href="#" class="dropdown-item"><i class="fa fa-user" aria-hidden="true"></i>My Profile</a>
                 <a href="#" class="dropdown-item"><i class="fa fa-cog" aria-hidden="true"></i>Settings</a>
                 <hr class="dropdown-divider">

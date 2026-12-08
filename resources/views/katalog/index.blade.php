@@ -4,8 +4,7 @@
 @section('content')
     <div class="container-fluid pt-4 px-4">
         <div class="bg-white rounded p-4 mb-4">
-            <h6 class="mb-1">Tarif Main Playstation</h6>
-            <p class="text-muted mb-4">Main di tempat, tarif per jam. Buka setiap hari {{ config('psone.jam_buka_label') }} - {{ config('psone.jam_tutup_label') }} WIB (booking online hingga 24.00).</p>
+            <h6 class="mb-4">Playstation</h6>
             <div class="row">
                 @forelse ($playstation as $ps)
                     <div class="col-md-4 col-lg-3 mb-4">
@@ -24,7 +23,6 @@
                     <p>Belum ada unit.</p>
                 @endforelse
             </div>
-            <a href="{{ route('jadwal') }}" class="btn btn-outline-primary">Lihat Jadwal Ketersediaan</a>
         </div>
 
         @foreach (['Makanan' => $makanan, 'Minuman' => $minuman] as $judul => $daftar)

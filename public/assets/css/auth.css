@@ -408,13 +408,13 @@ body.auth-body input:focus-visible {
 
 .auth-toggle:hover,
 .auth-toggle:focus {
-    background: rgba(255, 255, 255, 0.06);
-    color: #ffffff;
+    background: rgba(0, 0, 0, 0);
+    color: #949494;
     outline: none;
 }
 
 .auth-toggle[aria-pressed="true"] {
-    color: #ffffff;
+    color: #949494;
 }
 
 .auth-error {
@@ -446,7 +446,7 @@ body.auth-body input:focus-visible {
 .auth-valid-mark {
     position: absolute;
     right: 15px;
-    color: #ffffff;
+    color: #00aa09c7;
     font-size: 0.78rem;
     opacity: 0;
     transform: scale(0.7);

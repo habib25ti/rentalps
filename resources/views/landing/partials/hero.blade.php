@@ -65,34 +65,7 @@
             <div class="rgh-art-orbit orbit-one"></div>
             <div class="rgh-art-orbit orbit-two"></div>
 
-            <div class="rgh-console">
-                <div class="rgh-console-top">
-                    <span class="rgh-console-badge">PS5</span>
-                    <span class="rgh-console-light"></span>
-                </div>
-                <div class="rgh-console-body">
-                    <span class="rgh-console-slit"></span>
-                    <span class="rgh-console-slit short"></span>
-                    <span class="rgh-console-disc"></span>
-                    <span class="rgh-console-word">SONY</span>
-                </div>
-                <div class="rgh-console-base"></div>
-            </div>
-
-            <div class="rgh-controller">
-                <div class="rgh-controller-top">
-                    <span class="rgh-touchpad"></span>
-                </div>
-                <div class="rgh-controller-body">
-                    <span class="rgh-dpad"></span>
-                    <span class="rgh-stick left"></span>
-                    <span class="rgh-stick right"></span>
-                    <span class="rgh-action-dot x"></span>
-                    <span class="rgh-action-dot circle"></span>
-                    <span class="rgh-action-dot square"></span>
-                    <span class="rgh-action-dot triangle"></span>
-                </div>
-            </div>
+            
 
             <div class="rgh-art-chip chip-one" data-rgh-parallax="10">
                 <i class="fa-solid fa-bolt" aria-hidden="true"></i>

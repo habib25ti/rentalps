@@ -1,9 +1,9 @@
 <div class="container-fluid pt-4 px-4">
     <div class="app-page-head">
         <div>
-            <span class="app-kicker">Overview</span>
-            <h1 class="mt-2 mb-0" data-no-split>Ringkasan operasional</h1>
-            <p class="app-page-desc">Pantau unit, transaksi, dan aktivitas rental dari satu tempat.</p>
+            <span class="app-kicker"></span>
+            <h1 class="mt-2 mb-0" data-no-split>Overview Operasional</h1>
+            <p class="app-page-desc">Pantau unit, transaksi, dan aktivitas rental dari meja kasir.</p>
         </div>
         <div class="app-page-date">
             <i class="fa fa-calendar-day" aria-hidden="true"></i>
@@ -48,9 +48,9 @@
 
     <div class="welcome-panel mt-3">
         <div class="welcome-copy">
-            <span class="app-kicker">Selamat datang</span>
+
             <h2 class="welcome-title" data-no-split>Halo, {{ auth()->user()->name }}</h2>
-            <p>Kelola unit, pantau booking masuk, dan siapkan pengalaman bermain terbaik untuk pelanggan {{ config('psone.nama_usaha') }}.</p>
+            <p>Kelola unit, pantau booking masuk, dan siapkan pengalaman bermain terbaik untuk pelanggan </p>
             <div class="welcome-actions">
                 <a href="{{ route('playstation') }}" class="btn btn-primary">
                     <i class="fa fa-gamepad" aria-hidden="true"></i>Kelola Playstation
@@ -71,7 +71,6 @@
         </div>
         <div class="welcome-side">
             <span class="role-chip">{{ auth()->user()->role }}</span>
-            <small>Gabut? Yuu Rental di {{ config('psone.nama_usaha') }}</small>
         </div>
     </div>
 </div>

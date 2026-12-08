@@ -392,8 +392,8 @@ body.app-body .sidebar {
     width: 38px;
     height: 38px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 12px;
+    border: 1px solid var(--rgh-border-strong);
+    border-radius: 10px;
     background: var(--rg-surface-2);
     color: #ffffff;
     font-size: 0.95rem;
@@ -405,7 +405,7 @@ body.app-body .sidebar {
     display: block;
     width: 100%;
     height: 100%;
-    padding: 4px;
+    padding: 5px;
     object-fit: contain;
     background: #ffffff;
 }

@@ -304,7 +304,7 @@ ol {
     width: 44px;
     height: 44px;
     border: 1px solid var(--rgh-border-strong);
-    border-radius: 13px;
+    border-radius: 1px;
 }
 
 .rgh-brand-logo {

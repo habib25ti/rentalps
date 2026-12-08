@@ -1,7 +1,7 @@
 <div class="container-fluid pt-4 px-4">
     <div class="app-page-head">
         <div>
-            <span class="app-kicker">Administrasi</span>
+            <span class="app-kicker"></span>
             <h1 class="mt-2 mb-0" data-no-split>Data User</h1>
             <p class="app-page-desc">Kelola akun kasir dan pelanggan yang bisa mengakses sistem.</p>
         </div>

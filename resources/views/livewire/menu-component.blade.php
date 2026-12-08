@@ -1,7 +1,7 @@
 <div class="container-fluid pt-4 px-4">
     <div class="app-page-head">
         <div>
-            <span class="app-kicker">Operasional</span>
+            <span class="app-kicker"></span>
             <h1 class="mt-2 mb-0" data-no-split>Data Menu</h1>
             <p class="app-page-desc">Kelola makanan dan minuman, stok, serta status ketersediaannya.</p>
         </div>

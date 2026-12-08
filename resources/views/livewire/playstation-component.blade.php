@@ -1,8 +1,8 @@
 <div class="container-fluid pt-4 px-4">
     <div class="app-page-head">
         <div>
-            <span class="app-kicker">{{ auth()->user()->role === 'kasir' ? 'Inventaris' : 'Ketersediaan' }}</span>
-            <h1 class="mt-2 mb-0" data-no-split>{{ auth()->user()->role === 'kasir' ? 'Playstation' : 'Unit Tersedia' }}</h1>
+            <span class="app-kicker">{{ auth()->user()->role === 'kasir' ? '' : '' }}</span>
+            <h1 class="mt-2 mb-0" data-no-split>{{ auth()->user()->role === 'kasir' ? 'Playstation' : 'Unit Playstation' }}</h1>
             <p class="app-page-desc">
                 {{ auth()->user()->role === 'kasir'
                     ? 'Kelola unit, harga sewa, dan foto Playstation.'
