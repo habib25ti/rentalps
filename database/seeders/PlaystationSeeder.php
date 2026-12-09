@@ -29,7 +29,28 @@ class PlaystationSeeder extends Seeder
             ]
         );
 
-        $daftar = [
+        foreach (self::defaultUnits() as $d) {
+            $warna = $d['warna'];
+            unset($d['warna']);
+
+            $foto = $this->buatFotoPlaceholder($d['Type'], $warna);
+
+            Playstation::firstOrCreate(
+                ['Type' => $d['Type'], 'no_seri' => $d['no_seri']],
+                $d + ['user_id' => $kasir->id, 'foto' => $foto]
+            );
+        }
+    }
+
+    /** Daftar tipe default yang dipakai seeder dan form Playstation. */
+    public static function types(): array
+    {
+        return array_column(self::defaultUnits(), 'Type');
+    }
+
+    private static function defaultUnits(): array
+    {
+        return [
             [
                 'Type' => 'PS3',
                 'no_seri' => '01',
@@ -63,24 +84,9 @@ class PlaystationSeeder extends Seeder
                 'warna' => '#0f172a',
             ],
         ];
-
-        foreach ($daftar as $d) {
-            $warna = $d['warna'];
-            unset($d['warna']);
-
-            $unit = Playstation::where('Type', $d['Type'])->where('no_seri', $d['no_seri'])->first();
-            if ($unit) {
-                continue; // sudah ada, jangan ditimpa (kasir mungkin sudah mengubah datanya)
-            }
-
-            Playstation::create($d + [
-                'user_id' => $kasir->id,
-                'foto' => $this->buatFotoPlaceholder($d['Type'], $warna),
-            ]);
-        }
     }
 
-    /** Foto placeholder (SVG) supaya tampilan unit tidak kosong; kasir bisa menggantinya lewat Edit. */
+    /** Foto placeholder (SVG) supaya tampilan unit tidak kosong. */
     private function buatFotoPlaceholder(string $type, string $warna): string
     {
         $nama = 'default-' . strtolower(str_replace(' ', '-', $type)) . '.svg';

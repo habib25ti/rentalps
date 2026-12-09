@@ -1,114 +1,149 @@
-@php($brandLogo = \App\Support\Branding::logoUrl())
+@php
+    $brandLogo = \App\Support\Branding::logoUrl();
+    $namaUsaha = config('psone.nama_usaha');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="utf-8">
-    <title>{{ config('psone.nama_usaha') }} - Login</title>
+    <title>Masuk - {{ $namaUsaha }}</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="" name="keywords">
-    <meta content="" name="description">
+    <meta name="description" content="Masuk ke dashboard rental PlayStation {{ $namaUsaha }}.">
 
     <!-- Favicon -->
-    <link href="{{ asset('assets/imgfavicon.ico') }}" rel="icon">
+    <link href="{{ $brandLogo ?: asset('assets/img/favicon.ico') }}" rel="icon">
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Icon Font Stylesheet -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
-    <!-- Libraries Stylesheet -->
-    <link href="{{ asset('assets/lib/owlcarousel/assets/owl.carousel.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css') }}" rel="stylesheet" />
-
-    <!-- Customized Bootstrap Stylesheet -->
+    <!-- Base + legacy theme -->
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
-
-    <!-- Template Stylesheet -->
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="{{ asset('assets/css/tema-gaming.css') }}?v=1" rel="stylesheet">
     <link href="{{ asset('assets/css/adminkit-theme.css') }}?v=1" rel="stylesheet">
+
+    <!-- Auth theme (loaded last) -->
+    <link href="{{ asset('assets/css/auth.css') }}?v=1" rel="stylesheet">
 </head>
 
 <body class="auth-body">
-    <div class="container-xxl position-relative bg-white d-flex p-0">
-        <!-- Spinner Start -->
-        <div id="spinner"
-            class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                <span class="sr-only">Loading...</span>
-            </div>
-        </div>
-        <!-- Spinner End -->
+    <div class="auth-shell">
+        <!-- Welcome panel -->
+        <aside class="auth-aside">
+            <a href="{{ route('landing') }}" class="auth-brand" aria-label="{{ $namaUsaha }}">
+                <span class="auth-brand-mark">
+                    @if ($brandLogo)
+                        <img src="{{ $brandLogo }}" alt="Logo {{ $namaUsaha }}">
+                    @else
+                        {{ strtoupper(substr($namaUsaha, 0, 1)) }}
+                    @endif
+                </span>
+                <span class="auth-brand-text">
+                    <span class="auth-brand-name">{{ $namaUsaha }}</span>
+                    <span class="auth-brand-sub">Rental PlayStation</span>
+                </span>
+            </a>
 
-               <!-- Sign In Start -->
-               <div class="container-fluid">
-                <div class="row h-100 align-items-center justify-content-center" style="min-height: 100vh;">
-                    <div class="col-12 col-sm-8 col-md-6 col-lg-5 col-xl-4">
-                        <div class="bg-light rounded p-4 p-sm-5 my-4 mx-3 auth-card">
-                            <div class="d-flex align-items-center justify-content-between mb-3">
-                                <a href="{{ route('landing') }}" class="">
-                                    <h3 class="text-primary d-flex align-items-center">
-                                        @if ($brandLogo)
-                                            <img src="{{ $brandLogo }}" alt="Logo {{ config('psone.nama_usaha') }}"
-                                                style="width: 38px; height: 38px; object-fit: contain; border-radius: 9px; background: #fff; padding: 2px;" class="me-2">
-                                        @else
-                                            <i class="fa fa-gamepad me-2"></i>
-                                        @endif
-                                        {{ config('psone.nama_usaha') }}
-                                    </h3>
-                                </a>
-                                <h5>Sign In</h5>
-                            </div>
-                            <form action="{{ route('login.proses') }}" method="POST">
-                                @csrf
-                                @error('email')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                                <div class="form-floating mb-3">
-                                    <input type="email" name='email' value="{{ old('email') }}" class="form-control" id="floatingInput" placeholder="name@example.com">
-                                    <label for="floatingInput">Email address</label>
-                                </div>
-                                @error('password')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                                <div class="form-floating mb-4">
-                                    <input type="password" name="password" value="{{ old('password') }}" class="form-control" id="floatingPassword" placeholder="Password">
-                                    <label for="floatingPassword">Password</label>
-                                </div>
-                                <button type="submit" class="btn btn-primary py-3 w-100 mb-4">Sign In</button>
-                                <p class="text-center mb-0">Don't have an Account? <a href="{{ route('register') }}">Sign Up</a></p>
-                            </form>
-                            <div class="text-center mt-3">
-                                <a href="{{ route('landing') }}" class="text-muted small">
-                                    <i class="fa fa-arrow-left me-1"></i>Kembali ke Beranda
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <span class="auth-aside-compact-tag">Rental PlayStation</span>
+
+            <div class="auth-aside-body">
+                <span class="auth-kicker">Control Panel</span>
+                <h2 class="auth-aside-title">Masuk ke pusat kendali rental.</h2>
+                <p class="auth-aside-copy">Kelola unit, transaksi, dan pesanan dari satu dashboard yang rapi.</p>
+                <ul class="auth-feature-list">
+                    <li><i class="fa fa-gamepad" aria-hidden="true"></i><span>Pantau unit dan slot secara real-time</span></li>
+                    <li><i class="fa fa-receipt" aria-hidden="true"></i><span>Konfirmasi transaksi lebih cepat</span></li>
+                    <li><i class="fa fa-chart-line" aria-hidden="true"></i><span>Laporan pendapatan yang mudah dibaca</span></li>
+                </ul>
             </div>
-            <!-- Sign In End -->
+
+            <div class="auth-aside-foot">
+                <a href="{{ route('landing') }}"><i class="fa fa-arrow-left" aria-hidden="true"></i>Kembali ke beranda</a>
+            </div>
+        </aside>
+
+        <!-- Form panel -->
+        <main class="auth-main">
+            <div class="auth-panel">
+                <div class="auth-heading">
+                    <span class="auth-kicker">Masuk</span>
+                    <h1>Selamat datang kembali</h1>
+                    <p>Masuk untuk melanjutkan ke dashboard {{ $namaUsaha }}.</p>
+                </div>
+
+                @if ($errors->any())
+                    <div class="auth-alert auth-alert-danger" role="alert">
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                        <span>Periksa kembali data yang kamu masukkan.</span>
+                    </div>
+                @endif
+
+                <form action="{{ route('login.proses') }}" method="POST" data-auth-form>
+                    @csrf
+
+                    <div class="auth-field">
+                        <label class="auth-label" for="floatingInput">Email</label>
+                        <div class="auth-control">
+                            <input type="email" name="email" value="{{ old('email') }}"
+                                class="auth-input @error('email') is-invalid @enderror"
+                                id="floatingInput" placeholder="name@example.com"
+                                autocomplete="email" required autofocus
+                                aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                                @if ($errors->has('email')) aria-describedby="emailError" @endif>
+                            <span class="auth-valid-mark" aria-hidden="true"><i class="fa fa-check"></i></span>
+                        </div>
+                        @error('email')
+                            <span class="auth-error" id="emailError" role="alert">
+                                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>{{ $message }}
+                            </span>
+                        @enderror
+                        <span class="auth-error" data-client-error hidden></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label class="auth-label" for="floatingPassword">Password</label>
+                        <div class="auth-control has-toggle">
+                            <input type="password" name="password"
+                                class="auth-input @error('password') is-invalid @enderror"
+                                id="floatingPassword" placeholder="Masukkan password"
+                                autocomplete="current-password" required
+                                aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                                @if ($errors->has('password')) aria-describedby="passwordError" @endif>
+                            <span class="auth-valid-mark" aria-hidden="true"><i class="fa fa-check"></i></span>
+                            <button type="button" class="auth-toggle" data-password-toggle="floatingPassword"
+                                aria-label="Tampilkan password" aria-pressed="false">
+                                <i class="fa fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        @error('password')
+                            <span class="auth-error" id="passwordError" role="alert">
+                                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>{{ $message }}
+                            </span>
+                        @enderror
+                        <span class="auth-error" data-client-error hidden></span>
+                    </div>
+
+                    <button type="submit" class="auth-submit" data-auth-submit data-loading-text="Memverifikasi...">
+                        <span class="auth-btn-spinner" aria-hidden="true"></span>
+                        <span class="auth-btn-label">Masuk</span>
+                        <i class="fa fa-arrow-right auth-btn-icon" aria-hidden="true"></i>
+                    </button>
+
+                    <p class="auth-switch">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></p>
+                </form>
+
+                
+            </div>
+        </main>
     </div>
 
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('assets/lib/chart/chart.min.js') }}"></script>
-    <script src="{{ asset('assets/lib/easing/easing.min.js') }}"></script>
-    <script src="{{ asset('assets/lib/waypoints/waypoints.min.js') }}"></script>
-    <script src="{{ asset('assets/lib/owlcarousel/owl.carousel.min.js') }}"></script>
-    <script src="{{ asset('assets/lib/tempusdominus/js/moment.min.js') }}"></script>
-    <script src="{{ asset('assets/lib/tempusdominus/js/moment-timezone.min.js') }}"></script>
-    <script src="{{ asset('assets/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js') }}"></script>
-
-    <!-- Template Javascript -->
-    <script src="{{ asset('assets/js/main.js') }}"></script>
+    <script src="{{ asset('assets/js/auth.js') }}?v=1"></script>
 </body>
 
 </html>

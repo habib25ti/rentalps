@@ -1,0 +1,118 @@
+/* =====================================================================
+   Ronda Game House — Center Modal (popup tengah)
+   Tambahkan SETELAH dashboard.css. Memakai token --rg-* yang sudah ada
+   dan struktur .app-overlay-* (head / body / foot) yang sama dengan drawer.
+   ===================================================================== */
+
+/* Wrapper full-screen yang memusatkan modal */
+.app-modal-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Kotak modal */
+.app-modal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 100%);
+    max-height: min(88vh, 820px);
+    overflow: hidden;
+    border: 1px solid var(--rg-border-strong);
+    border-radius: var(--rg-radius-lg);
+    background: var(--rg-surface);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    animation: app-modal-in 0.28s var(--rg-ease) both;
+}
+
+.app-modal--lg { width: min(720px, 100%); }
+.app-modal--sm { width: min(440px, 100%); }
+
+/* Pakai ulang komponen overlay yang sudah ada */
+.app-modal .app-overlay-head { padding: 22px 24px 18px; }
+.app-modal .app-overlay-body { padding: 22px 24px; }
+.app-modal .app-overlay-foot { padding: 16px 24px; background: #0d0d0d; }
+
+/* Ringkasan harga di dalam modal */
+.app-modal .ringkasan {
+    margin-top: 6px;
+    border-radius: var(--rg-radius-sm);
+    background: var(--rg-surface-4);
+    border: 1px solid var(--rg-border);
+}
+
+@keyframes app-modal-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Mobile: tetap di tengah, tapi hampir selebar layar */
+@media (max-width: 575.98px) {
+    .app-modal-wrap { padding: 12px; align-items: center; }
+    .app-modal { max-height: 92vh; border-radius: var(--rg-radius); }
+    .app-modal .app-overlay-head,
+    .app-modal .app-overlay-body { padding: 16px; }
+    .app-modal .app-overlay-foot {
+        flex-direction: column-reverse;
+        padding: 14px 16px;
+    }
+    .app-modal .app-overlay-foot .btn { width: 100%; }
+    .app-form-grid,
+    .app-form-grid--3 { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-modal { animation: none; }
+}
+
+/* Indikator langkah di bawah header modal */
+.app-steps {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--rg-border);
+    background: var(--rg-surface-4);
+}
+
+.app-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--rg-muted-2);
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.app-step b {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--rg-border-strong);
+    border-radius: 50%;
+    font-size: 0.68rem;
+}
+
+.app-step.is-active { color: #ffffff; }
+.app-step.is-active b { background: #ffffff; border-color: #ffffff; color: #050505; }
+.app-step.is-done { color: var(--rg-muted); }
+.app-step.is-done b { border-color: var(--rg-success); color: var(--rg-success); }
+
+.app-step-line {
+    flex: 1 1 auto;
+    max-width: 64px;
+    height: 1px;
+    background: var(--rg-border-strong);
+}
+
+@media (max-width: 575.98px) {
+    .app-steps { padding: 10px 16px; }
+}

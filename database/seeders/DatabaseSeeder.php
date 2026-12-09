@@ -26,5 +26,9 @@ class DatabaseSeeder extends Seeder
                 'status' => 1,
             ]
         );
+
+        // Tipe/unit PlayStation default ikut tersedia saat database di-seed.
+        $this->call(PlaystationSeeder::class);
+        $this->call(MenuSeeder::class);
     }
 }

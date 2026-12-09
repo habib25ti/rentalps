@@ -1,3 +1,4 @@
+@php use Illuminate\Support\Facades\Storage; @endphp
 <section class="rgh-section rgh-section-alt" id="menu">
     <div class="rgh-container">
         <div class="rgh-section-head rgh-reveal">
@@ -18,16 +19,20 @@
                             <h3>{{ $label }}</h3>
                             <span>{{ $items->count() }} pilihan</span>
                         </div>
-                        <div class="rgh-menu-grid">
-                            @foreach ($items as $item)
-                                <article class="rgh-menu-card">
-                                    <div class="rgh-menu-media">
-                                        @if ($item->foto)
-                                            <img src="{{ asset('storage/menu/' . $item->foto) }}" alt="{{ $item->nama }}" loading="lazy"
-                                                onerror="this.remove()">
-                                        @endif
-                                        <i class="fa-solid {{ $key === 'makanan' ? 'fa-burger' : 'fa-mug-hot' }}" aria-hidden="true"></i>
-                                    </div>
+                        <div class="rgh-menu-scroll" data-rgh-menu-scroll tabindex="0" aria-label="Geser daftar menu">
+                            <div class="rgh-menu-grid" data-rgh-menu-track>
+                                @foreach ($items as $item)
+                                    @php($fotoUrl = $item->foto && Storage::disk('public')->exists('menu/' . $item->foto)
+                                        ? Storage::url('menu/' . $item->foto)
+                                        : null)
+                                    <article class="rgh-menu-card">
+                                        <div class="rgh-menu-media">
+                                            @if ($fotoUrl)
+                                                <img src="{{ $fotoUrl }}" alt="{{ $item->nama }}" loading="lazy"
+                                                    onerror="this.remove()">
+                                            @endif
+                                            <i class="fa-solid {{ $key === 'makanan' ? 'fa-burger' : 'fa-mug-hot' }}" aria-hidden="true"></i>
+                                        </div>
                                     <div class="rgh-menu-body">
                                         <h4>{{ $item->nama }}</h4>
                                         @if ($item->deskripsi)
@@ -39,7 +44,8 @@
                                         </div>
                                     </div>
                                 </article>
-                            @endforeach
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 @endif

@@ -1,14 +1,23 @@
-<div class="container-fluid pt-4 px-4">
-    <div class="row g-4">
-        <div class="col-sm-12 col-xl-12">
-            <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4">Edit Menu</h6>
-                <form>
-                    @include('menu.form')
-                    <button type="button" wire:click="update" class="btn btn-primary">Perbarui</button>
-                    <button type="button" wire:click="batal" class="btn btn-secondary">Batal</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<x-app-drawer
+    id="menuEditDrawer"
+    title="Edit Menu"
+    subtitle="Ubah detail menu tanpa meninggalkan daftar."
+    icon="fa fa-pen"
+    :open="$editPage"
+    close-action="batal"
+    side="right"
+    size="lg">
+
+    <form wire:submit.prevent class="app-form">
+        @include('menu.form')
+    </form>
+
+    <x-slot:footer>
+        <button type="button" class="btn btn-secondary" wire:click="batal">Batal</button>
+        <button type="button" class="btn btn-primary" wire:click="update" wire:loading.attr="disabled" wire:target="update">
+            <i class="fa fa-check" aria-hidden="true" wire:loading.remove wire:target="update"></i>
+            <span wire:loading.remove wire:target="update">Perbarui</span>
+            <span wire:loading wire:target="update">Menyimpan...</span>
+        </button>
+    </x-slot:footer>
+</x-app-drawer>

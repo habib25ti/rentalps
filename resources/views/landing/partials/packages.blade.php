@@ -1,3 +1,4 @@
+@php use Illuminate\Support\Facades\Storage; @endphp
 <section class="rgh-section rgh-section-alt" id="paket">
     <div class="rgh-container">
         <div class="rgh-section-head rgh-reveal">
@@ -31,7 +32,9 @@
             </div>
         @endif
 
-        <div class="rgh-package-grid">
+        <div class="rgh-pin" data-rgh-pin>
+            <div class="rgh-pin-sticky">
+                <div class="rgh-package-grid rgh-pin-track" data-rgh-pin-track>
             @foreach ($categories as $category)
                 <article class="rgh-package-card rgh-reveal">
                     <div class="rgh-package-head">
@@ -74,9 +77,18 @@
                         <div class="rgh-unit-list">
                             <span class="rgh-unit-list-title">Pilih unit</span>
                             @foreach ($category['units'] as $unit)
+                                @php($fotoUrl = $unit->foto && Storage::disk('public')->exists('playstation/' . $unit->foto)
+                                    ? Storage::url('playstation/' . $unit->foto)
+                                    : null)
                                 <a href="{{ route('transaksi', ['unit' => $unit->id]) }}" class="rgh-unit-row">
+                                    <span class="rgh-unit-media">
+                                        @if ($fotoUrl)
+                                            <img src="{{ $fotoUrl }}" alt="{{ $unit->Type }}-{{ $unit->no_seri }}" loading="lazy">
+                                        @else
+                                            <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
+                                        @endif
+                                    </span>
                                     <span class="rgh-unit-name">
-                                        <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
                                         {{ $unit->Type }}-{{ $unit->no_seri }}
                                     </span>
                                     <span class="rgh-unit-price">Rp {{ number_format($unit->harga_sewa, 0, ',', '.') }}/jam</span>
@@ -104,6 +116,8 @@
                     @endif
                 </article>
             @endforeach
+                </div>
+            </div>
         </div>
 
         <div class="rgh-package-footer rgh-reveal">

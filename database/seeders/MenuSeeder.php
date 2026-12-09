@@ -9,49 +9,93 @@ use Illuminate\Support\Facades\Storage;
 class MenuSeeder extends Seeder
 {
     /**
-     * Menu makanan & minuman default (6 menu).
-     * Aman dijalankan berulang kali: menu dengan nama yang sama tidak dibuat ganda
-     * dan tidak ditimpa. Harga & stok bisa diubah kasir lewat menu Menu.
+     * Menu default yang tersedia saat aplikasi di-seed.
+     * Aman dijalankan berulang kali: nama menu dipakai sebagai kunci,
+     * sehingga data yang sudah ada (termasuk perubahan kasir) tidak ditimpa.
      */
     public function run(): void
     {
-        $daftar = [
-            ['nama' => 'Indomie Goreng Telur', 'kategori' => 'makanan', 'deskripsi' => 'Mi goreng dengan telur mata sapi.', 'harga' => 12000, 'stok' => 50, 'warna' => '#d97706', 'label' => 'Indomie'],
-            ['nama' => 'Nasi Goreng Spesial', 'kategori' => 'makanan', 'deskripsi' => 'Nasi goreng dengan telur dan ayam suwir.', 'harga' => 15000, 'stok' => 30, 'warna' => '#b45309', 'label' => 'Nasi Goreng'],
-            ['nama' => 'Kentang Goreng', 'kategori' => 'makanan', 'deskripsi' => 'Kentang goreng renyah dengan saus sambal.', 'harga' => 10000, 'stok' => 40, 'warna' => '#ca8a04', 'label' => 'Kentang'],
-            ['nama' => 'Es Teh Manis', 'kategori' => 'minuman', 'deskripsi' => 'Teh manis dingin.', 'harga' => 5000, 'stok' => 100, 'warna' => '#92400e', 'label' => 'Es Teh'],
-            ['nama' => 'Kopi Susu', 'kategori' => 'minuman', 'deskripsi' => 'Kopi susu dingin.', 'harga' => 10000, 'stok' => 60, 'warna' => '#78350f', 'label' => 'Kopi Susu'],
-            ['nama' => 'Air Mineral', 'kategori' => 'minuman', 'deskripsi' => 'Air mineral botol 600 ml.', 'harga' => 4000, 'stok' => 120, 'warna' => '#0284c7', 'label' => 'Air Mineral'],
-        ];
+        foreach (self::defaultMenus() as $menu) {
+            $this->buatFotoMenu($menu['foto'], $menu['nama'], $menu['warna']);
+            unset($menu['warna']);
 
-        foreach ($daftar as $d) {
-            if (Menu::where('nama', $d['nama'])->exists()) {
-                continue;
-            }
-
-            $warna = $d['warna'];
-            $label = $d['label'];
-            unset($d['warna'], $d['label']);
-
-            Menu::create($d + [
-                'status' => true,
-                'foto' => $this->buatFotoPlaceholder($label, $warna),
-            ]);
+            Menu::firstOrCreate(['nama' => $menu['nama']], $menu);
         }
     }
 
-    /** Foto placeholder (SVG); kasir bisa menggantinya lewat Edit. */
-    private function buatFotoPlaceholder(string $label, string $warna): string
+    /**
+     * Kategori mengikuti enum tabel menu (makanan/minuman); "Snack"
+     * pada data contoh dipetakan ke "makanan" agar sesuai skema lama.
+     */
+    private static function defaultMenus(): array
     {
-        $nama = 'default-' . strtolower(str_replace(' ', '-', $label)) . '.svg';
+        return [
+            [
+                'foto' => 'default-nasi-goreng.svg',
+                'nama' => 'Nasi Goreng',
+                'kategori' => 'makanan',
+                'deskripsi' => 'Nasi goreng spesial dengan telur dan bumbu pilihan',
+                'harga' => 18000,
+                'stok' => 20,
+                'status' => true,
+                'warna' => '#8a5a2b',
+            ],
+            [
+                'foto' => 'default-mie-goreng.svg',
+                'nama' => 'Mie Goreng',
+                'kategori' => 'makanan',
+                'deskripsi' => 'Mie goreng dengan telur dan sayuran',
+                'harga' => 15000,
+                'stok' => 20,
+                'status' => true,
+                'warna' => '#b45309',
+            ],
+            [
+                'foto' => 'default-kentang-goreng.svg',
+                'nama' => 'Kentang Goreng',
+                'kategori' => 'makanan',
+                'deskripsi' => 'Kentang goreng renyah',
+                'harga' => 12000,
+                'stok' => 25,
+                'status' => true,
+                'warna' => '#ca8a04',
+            ],
+            [
+                'foto' => 'default-kopi-susu.svg',
+                'nama' => 'Kopi Susu',
+                'kategori' => 'minuman',
+                'deskripsi' => 'Kopi susu dengan rasa creamy',
+                'harga' => 12000,
+                'stok' => 20,
+                'status' => true,
+                'warna' => '#6b4f3a',
+            ],
+            [
+                'foto' => 'default-es-teh.svg',
+                'nama' => 'Es Teh',
+                'kategori' => 'minuman',
+                'deskripsi' => 'Teh manis dingin menyegarkan',
+                'harga' => 5000,
+                'stok' => 30,
+                'status' => true,
+                'warna' => '#0f766e',
+            ],
+        ];
+    }
+
+    /** Foto default (SVG) disimpan di disk public, sama seperti seeder PlayStation. */
+    private function buatFotoMenu(string $file, string $nama, string $warna): void
+    {
+        $label = htmlspecialchars($nama, ENT_QUOTES, 'UTF-8');
         $svg = <<<SVG
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
   <rect width="600" height="400" fill="{$warna}"/>
-  <text x="300" y="225" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="bold" fill="#ffffff" text-anchor="middle">{$label}</text>
+  <circle cx="300" cy="150" r="74" fill="#ffffff" fill-opacity="0.14"/>
+  <text x="300" y="128" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="bold" fill="#ffffff" text-anchor="middle">RGH</text>
+  <text x="300" y="245" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="bold" fill="#ffffff" text-anchor="middle">{$label}</text>
+  <text x="300" y="292" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#ffffff" fill-opacity="0.8" text-anchor="middle">Menu</text>
 </svg>
 SVG;
-        Storage::disk('public')->put('menu/' . $nama, $svg);
-
-        return $nama;
+        Storage::disk('public')->put('menu/' . $file, $svg);
     }
 }

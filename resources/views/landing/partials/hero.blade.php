@@ -1,9 +1,9 @@
 <section class="rgh-hero" id="home">
     <div class="rgh-hero-bg" aria-hidden="true">
-        <span class="rgh-grid"></span>
-        <span class="rgh-orb rgh-orb-one"></span>
-        <span class="rgh-orb rgh-orb-two"></span>
-        <span class="rgh-noise"></span>
+        <span class="rgh-grid" data-rgh-parallax="8"></span>
+        <span class="rgh-orb rgh-orb-one" data-rgh-parallax="-16"></span>
+        <span class="rgh-orb rgh-orb-two" data-rgh-parallax="14"></span>
+        <span class="rgh-noise" data-rgh-parallax="5"></span>
     </div>
 
     <div class="rgh-container rgh-hero-grid">
@@ -65,44 +65,17 @@
             <div class="rgh-art-orbit orbit-one"></div>
             <div class="rgh-art-orbit orbit-two"></div>
 
-            <div class="rgh-console">
-                <div class="rgh-console-top">
-                    <span class="rgh-console-badge">PS5</span>
-                    <span class="rgh-console-light"></span>
-                </div>
-                <div class="rgh-console-body">
-                    <span class="rgh-console-slit"></span>
-                    <span class="rgh-console-slit short"></span>
-                    <span class="rgh-console-disc"></span>
-                    <span class="rgh-console-word">SONY</span>
-                </div>
-                <div class="rgh-console-base"></div>
-            </div>
+            
 
-            <div class="rgh-controller">
-                <div class="rgh-controller-top">
-                    <span class="rgh-touchpad"></span>
-                </div>
-                <div class="rgh-controller-body">
-                    <span class="rgh-dpad"></span>
-                    <span class="rgh-stick left"></span>
-                    <span class="rgh-stick right"></span>
-                    <span class="rgh-action-dot x"></span>
-                    <span class="rgh-action-dot circle"></span>
-                    <span class="rgh-action-dot square"></span>
-                    <span class="rgh-action-dot triangle"></span>
-                </div>
-            </div>
-
-            <div class="rgh-art-chip chip-one">
+            <div class="rgh-art-chip chip-one" data-rgh-parallax="10">
                 <i class="fa-solid fa-bolt" aria-hidden="true"></i>
                 Next-gen ready
             </div>
-            <div class="rgh-art-chip chip-two">
+            <div class="rgh-art-chip chip-two" data-rgh-parallax="-9">
                 <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
                 PS4 &amp; PS5
             </div>
-            <div class="rgh-art-chip chip-three">
+            <div class="rgh-art-chip chip-three" data-rgh-parallax="7">
                 <i class="fa-solid fa-clock" aria-hidden="true"></i>
                 {{ $jamBooking }}
             </div>

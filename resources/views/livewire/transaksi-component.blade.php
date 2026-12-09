@@ -23,46 +23,47 @@
                     </div>
                 </div>
             @endif
+            @if (auth()->user()->role === 'pelanggan')
+                @if ($addPage)
+                    @include('transaksi.create')
+                @endif
 
-            @if ($addPage)
-                @include('transaksi.create')
-            @endif
-
-            <div class="bg-light rounded h-100 p-4">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h6 class="mb-0">Pilih Unit Playstation</h6>
-                    <a href="{{ route('jadwal') }}" class="btn btn-sm btn-outline-primary">Lihat Jadwal Unit</a>
-                </div>
-                <div class="row">
-                    @foreach ($playstation as $data)
-                        @php $terisi = in_array($data->id, $terisiSekarang); @endphp
-                        <div class="col-md-4 d-flex align-items-stretch mb-4" wire:key="ps-{{ $data->id }}">
-                            <div class="card w-100" style="position: relative;">
-                                @if ($terisi)
-                                    <span class="badge bg-danger"
-                                        style="position: absolute; top: 10px; right: 10px; z-index: 1;">Sedang dipakai</span>
-                                @endif
-                                <img src="{{ asset('storage/playstation/' . $data->foto) }}" class="card-img-top"
-                                    style="object-fit: cover; height: 200px;" alt="Playstation">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title text-center">{{ $data->Type }}-{{ $data->no_seri }}</h5>
-                                    <ul class="list-group list-group-flush flex-grow-1">
-                                        @if ($data->fasilitas)
-                                            <li class="list-group-item">{{ $data->fasilitas }}</li>
-                                        @endif
-                                        <li class="list-group-item">Tarif: @rupiah($data->harga_sewa) / jam</li>
-                                    </ul>
-                                    <div class="mt-auto text-center">
-                                        <button wire:click="create({{ $data->id }})"
-                                            class="btn btn-outline-success w-100">Booking Unit Ini</button>
+                <div class="bg-light rounded h-100 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h6 class="mb-0">Pilih Unit Playstation</h6>
+                        <a href="{{ route('jadwal') }}" class="btn btn-sm btn-outline-primary">Lihat Jadwal Unit</a>
+                    </div>
+                    <div class="row">
+                        @foreach ($playstation as $data)
+                            @php $terisi = in_array($data->id, $terisiSekarang); @endphp
+                            <div class="col-md-4 d-flex align-items-stretch mb-4" wire:key="ps-{{ $data->id }}">
+                                <div class="card w-100" style="position: relative;">
+                                    @if ($terisi)
+                                        <span class="badge bg-danger"
+                                            style="position: absolute; top: 10px; right: 10px; z-index: 1;">Sedang dipakai</span>
+                                    @endif
+                                    <img src="{{ asset('storage/playstation/' . $data->foto) }}" class="card-img-top"
+                                        style="object-fit: cover; height: 200px;" alt="Playstation">
+                                    <div class="card-body d-flex flex-column">
+                                        <h5 class="card-title text-center">{{ $data->Type }}-{{ $data->no_seri }}</h5>
+                                        <ul class="list-group list-group-flush flex-grow-1">
+                                            @if ($data->fasilitas)
+                                                <li class="list-group-item">{{ $data->fasilitas }}</li>
+                                            @endif
+                                            <li class="list-group-item">Tarif: @rupiah($data->harga_sewa) / jam</li>
+                                        </ul>
+                                        <div class="mt-auto text-center">
+                                            <button wire:click="create({{ $data->id }})"
+                                                class="btn btn-outline-success w-100">Booking Unit Ini</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    @endforeach
+                        @endforeach
+                    </div>
                 </div>
-            </div>
-            {{ $playstation->links() }}
+                {{ $playstation->links() }}
+            @endif
         </div>
     </div>
 </div>
