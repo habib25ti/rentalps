@@ -46,12 +46,20 @@
                                         style="object-fit: cover; height: 200px;" alt="Playstation">
                                     <div class="card-body d-flex flex-column">
                                         <h5 class="card-title text-center">{{ $data->Type }}-{{ $data->no_seri }}</h5>
-                                        <ul class="list-group list-group-flush flex-grow-1">
+                                        <div class="unit-spec flex-grow-1">
                                             @if ($data->fasilitas)
-                                                <li class="list-group-item">{{ $data->fasilitas }}</li>
+                                                <span class="unit-spec-label">Fasilitas</span>
+                                                <div class="unit-spec-tags">
+                                                    @foreach (array_filter(array_map('trim', explode(',', $data->fasilitas))) as $f)
+                                                        <span class="unit-spec-tag">{{ $f }}</span>
+                                                    @endforeach
+                                                </div>
                                             @endif
-                                            <li class="list-group-item">Tarif: @rupiah($data->harga_sewa) / jam</li>
-                                        </ul>
+                                            <div class="unit-spec-price">
+                                                <span>Tarif</span>
+                                                <strong>@rupiah($data->harga_sewa) <small>/ jam</small></strong>
+                                            </div>
+                                        </div>
                                         <div class="mt-auto text-center">
                                             <button wire:click="create({{ $data->id }})"
                                                 class="btn btn-outline-success w-100">Booking Unit Ini</button>
