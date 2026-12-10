@@ -13,6 +13,8 @@ use Livewire\Attributes\On;
 class LihatComponent extends Component
 {
     use WithPagination,WithoutUrlPagination, ChecksRole;
+    public $statusFilter = '';
+
     #[On('lihat-transaksi')]
     #[On('lihat-playstation')]
     public function render()
@@ -21,11 +23,20 @@ class LihatComponent extends Component
         // Pelanggan hanya melihat transaksinya sendiri
         if ($this->isPelanggan()) {
             $query->where('user_id', auth()->id());
+
+            if (in_array($this->statusFilter, ['proses', 'dikonfirmasi', 'main', 'selesai', 'batal'], true)) {
+                $query->where('status', $this->statusFilter);
+            }
         }
         $data['transaksi'] = $query->paginate(20);
         // Jumlah booking baru yang menunggu konfirmasi (untuk notifikasi kasir)
         $data['menunggu'] = $this->isKasir() ? Transaksi::where('status', 'proses')->count() : 0;
         return view('livewire.lihat-component',$data);
+    }
+
+    public function updatedStatusFilter(): void
+    {
+        $this->resetPage();
     }
 
     /** Konfirmasi 1-klik: slot terkunci untuk pelanggan tersebut. */

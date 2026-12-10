@@ -28,7 +28,7 @@
                 <span class="rgh-step-number">03</span>
                 <span class="rgh-step-icon"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></span>
                 <h3>Isi &amp; konfirmasi booking</h3>
-                <p>Lengkapi tanggal, jam, durasi, dan add-on jika mau. Kasir akan mengonfirmasi booking kamu.</p>
+                <p>Lengkapi tanggal, jam, dan durasi main. Kasir akan mengonfirmasi booking kamu.</p>
             </li>
 
             <li class="rgh-step rgh-reveal">
@@ -40,8 +40,8 @@
         </ol>
 
         <div class="rgh-steps-cta rgh-reveal">
-            <a href="{{ route('jadwal') }}" class="rgh-btn rgh-btn-light rgh-btn-lg">
-                Mulai Cek Jadwal
+            <a href="{{ route('playstation') }}" class="rgh-btn rgh-btn-light rgh-btn-lg">
+                Pilih Unit &amp; Booking
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
             <span>Belum punya akun? <a href="{{ route('register') }}">Daftar gratis di sini</a>.</span>

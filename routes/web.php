@@ -48,15 +48,15 @@ Route::get('laporan', function(){
     return view('laporan.index');
 })->name('laporan')->middleware(['auth', 'role:kasir']);
 
-// Menu makanan & minuman: kasir mengelola (CRUD), pelanggan melihat menu tersedia lalu memesan
+// Menu makanan & minuman: hanya kasir yang mengelola (CRUD).
 Route::get('menu', function(){
     return view('menu.index');
-})->name('menu')->middleware(['auth', 'role:kasir,pelanggan']);
+})->name('menu')->middleware(['auth', 'role:kasir']);
 
-// Pesanan menu: kasir melihat semua & mengubah status, pelanggan hanya melihat pesanannya sendiri
+// Pesanan menu: hanya kasir yang mengelola antrean & status pesanan.
 Route::get('pesanan', function(){
     return view('pesanan.index');
-})->name('pesanan')->middleware(['auth', 'role:kasir,pelanggan']);
+})->name('pesanan')->middleware(['auth', 'role:kasir']);
 
 // Live Slot Board & Katalog: bisa dibuka tanpa login (tidak menampilkan data pribadi)
 Route::get('jadwal', function(){

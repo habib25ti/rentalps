@@ -55,7 +55,7 @@
                 </div>
                 <div class="rgh-stat" role="listitem">
                     <strong>Online</strong>
-                    <span>{{ $totalMenus > 0 ? number_format($totalMenus, 0, ',', '.') . ' menu add-on' : 'Booking via dashboard' }}</span>
+                    <span>{{ $totalMenus > 0 ? number_format($totalMenus, 0, ',', '.') . ' menu tersedia' : 'Booking via dashboard' }}</span>
                 </div>
             </div>
         </div>

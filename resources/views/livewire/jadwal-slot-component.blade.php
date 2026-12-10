@@ -44,7 +44,7 @@
                             @if ($k['status'] === 'main' && $m->paket !== 'open_time')
                                 <a href="{{ route('unit.extend', $u->id) }}" class="d-block mt-1">Cek status extend</a>
                             @endif
-                            <a href="{{ route('transaksi', ['unit' => $u->id]) }}" class="btn btn-sm btn-primary w-100 mt-2">Booking Unit Ini</a>
+                            <a href="{{ route('playstation', ['unit' => $u->id]) }}" class="btn btn-sm btn-primary w-100 mt-2">Booking Unit Ini</a>
                         </div>
                     </div>
                 </div>
@@ -54,7 +54,7 @@
         </div>
 
         <div class="mt-4">
-            <a href="{{ route('transaksi') }}" class="btn btn-primary w-100 py-2">Booking Sekarang</a>
+            <a href="{{ route('playstation') }}" class="btn btn-primary w-100 py-2">Booking Sekarang</a>
             @guest
                 <div class="text-muted small mt-2 text-center">Anda perlu login untuk memesan.</div>
             @endguest

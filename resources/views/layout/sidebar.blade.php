@@ -2,6 +2,7 @@
     $brandLogo = \App\Support\Branding::logoUrl();
     $namaUsaha = config('psone.nama_usaha');
     $ruteAktif = request()->route()?->getName();
+    $isKasir = auth()->user()->role === 'kasir';
 @endphp
 <aside class="sidebar" id="appSidebar" aria-label="Navigasi utama">
     <div class="app-sidebar-inner">
@@ -34,13 +35,15 @@
                 <i class="fa fa-calendar-alt" aria-hidden="true"></i><span>Jadwal Unit</span>
             </a>
             <a href="{{ route('transaksi') }}" class="app-nav-link {{ $ruteAktif == 'transaksi' ? 'active' : '' }}" @if ($ruteAktif == 'transaksi') aria-current="page" @endif>
-                <i class="fa fa-shopping-cart" aria-hidden="true"></i><span>Transaksi</span>
-                @php($menungguKonfirmasi = \App\Models\Transaksi::where('status', 'proses')->count())
-                @if ($menungguKonfirmasi > 0)
-                    <span class="badge bg-danger ms-2">{{ $menungguKonfirmasi }}</span>
+                <i class="fa fa-shopping-cart" aria-hidden="true"></i><span>{{ $isKasir ? 'Transaksi' : 'Riwayat Rental' }}</span>
+                @if ($isKasir)
+                    @php($menungguKonfirmasi = \App\Models\Transaksi::where('status', 'proses')->count())
+                    @if ($menungguKonfirmasi > 0)
+                        <span class="badge bg-danger ms-2">{{ $menungguKonfirmasi }}</span>
+                    @endif
                 @endif
             </a>
-            @if (auth()->user()->role === 'pelanggan')
+            @if (! $isKasir)
             <a href="{{ route('katalog') }}" class="app-nav-link {{ $ruteAktif == 'katalog' ? 'active' : '' }}" @if ($ruteAktif == 'katalog') aria-current="page" @endif>
                 <i class="fa fa-tags" aria-hidden="true"></i><span>Katalog</span>
             </a>
@@ -50,13 +53,13 @@
             <a href="{{ route('playstation') }}" class="app-nav-link {{ $ruteAktif == 'playstation' ? 'active' : '' }}" @if ($ruteAktif == 'playstation') aria-current="page" @endif>
                 <i class="fa fa-gamepad" aria-hidden="true"></i><span>Playstation</span>
             </a>
-            <a href="{{ route('menu') }}" class="app-nav-link {{ $ruteAktif == 'menu' ? 'active' : '' }}" @if ($ruteAktif == 'menu') aria-current="page" @endif>
-                <i class="fa fa-utensils" aria-hidden="true"></i><span>Menu</span>
-            </a>
-            <a href="{{ route('pesanan') }}" class="app-nav-link {{ $ruteAktif == 'pesanan' ? 'active' : '' }}" @if ($ruteAktif == 'pesanan') aria-current="page" @endif>
-                <i class="fa fa-receipt" aria-hidden="true"></i><span>Pesanan</span>
-            </a>
-             @if (auth()->user()->role === 'kasir')
+            @if ($isKasir)
+                <a href="{{ route('menu') }}" class="app-nav-link {{ $ruteAktif == 'menu' ? 'active' : '' }}" @if ($ruteAktif == 'menu') aria-current="page" @endif>
+                    <i class="fa fa-utensils" aria-hidden="true"></i><span>Menu</span>
+                </a>
+                <a href="{{ route('pesanan') }}" class="app-nav-link {{ $ruteAktif == 'pesanan' ? 'active' : '' }}" @if ($ruteAktif == 'pesanan') aria-current="page" @endif>
+                    <i class="fa fa-receipt" aria-hidden="true"></i><span>Pesanan</span>
+                </a>
                 <p class="app-nav-label">Administrasi</p>
                 <a href="{{ route('laporan') }}" class="app-nav-link {{ $ruteAktif == 'laporan' ? 'active' : '' }}" @if ($ruteAktif == 'laporan') aria-current="page" @endif>
                     <i class="fa fa-file-invoice-dollar" aria-hidden="true"></i><span>Laporan</span>

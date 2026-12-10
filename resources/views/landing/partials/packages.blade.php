@@ -80,7 +80,7 @@
                                 @php($fotoUrl = $unit->foto && Storage::disk('public')->exists('playstation/' . $unit->foto)
                                     ? Storage::url('playstation/' . $unit->foto)
                                     : null)
-                                <a href="{{ route('transaksi', ['unit' => $unit->id]) }}" class="rgh-unit-row">
+                                <a href="{{ route('playstation', ['unit' => $unit->id]) }}" class="rgh-unit-row">
                                     <span class="rgh-unit-media">
                                         @if ($fotoUrl)
                                             <img src="{{ $fotoUrl }}" alt="{{ $unit->Type }}-{{ $unit->no_seri }}" loading="lazy">
@@ -97,8 +97,8 @@
                             @endforeach
                         </div>
 
-                        <a href="{{ route('jadwal') }}" class="rgh-btn rgh-btn-outline rgh-btn-block">
-                            Cek Jadwal &amp; Booking
+                        <a href="{{ route('playstation') }}" class="rgh-btn rgh-btn-outline rgh-btn-block">
+                            Pilih Unit &amp; Booking
                         </a>
                     @else
                         <div class="rgh-package-empty">

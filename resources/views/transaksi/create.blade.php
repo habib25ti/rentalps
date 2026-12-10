@@ -139,35 +139,11 @@
                         <div class="alert alert-danger py-2">Waktu main melewati jam tutup. Pilih paket/durasi lain.</div>
                     @endif
 
-                    <h6 class="mt-4 mb-3">Katalog Tambahan (Add-ons)</h6>
-                    <div class="mb-3">
-                        @forelse ($menuAddon as $m)
-                            <div class="addon-baris" wire:key="addon-{{ $m->id }}">
-                                <div>
-                                    <div>{{ $m->nama }} <small class="text-muted">(@rupiah($m->harga))</small></div>
-                                    <small class="text-muted">Stok {{ $m->stok }}</small>
-                                </div>
-                                @if (isset($keranjang[$m->id]))
-                                    <div class="btn-group btn-group-sm">
-                                        <button type="button" class="btn btn-outline-secondary" wire:click="kurangAddon({{ $m->id }})">&minus;</button>
-                                        <span class="btn btn-outline-secondary disabled">{{ $keranjang[$m->id] }}</span>
-                                        <button type="button" class="btn btn-outline-secondary" wire:click="tambahAddon({{ $m->id }})">+</button>
-                                    </div>
-                                @else
-                                    <button type="button" class="btn btn-sm btn-primary" wire:click="tambahAddon({{ $m->id }})">+ Tambah</button>
-                                @endif
-                            </div>
-                        @empty
-                            <p class="text-muted">Belum ada menu tambahan yang tersedia.</p>
-                        @endforelse
-                    </div>
-
                     <div class="ringkasan mb-4">
                         <div class="d-flex justify-content-between"><span>Subtotal Sewa:</span>
                             <span>@if ($paket === 'open_time') dihitung saat selesai @else @rupiah($subSewa) @endif</span></div>
-                        <div class="d-flex justify-content-between"><span>Subtotal Add-ons:</span><span>@rupiah($subAddon)</span></div>
                         <div class="d-flex justify-content-between fw-bold text-white"><span>Total Bayar:</span>
-                            <span>@if ($paket === 'open_time') @rupiah($subAddon) + sewa @else @rupiah($subSewa + $subAddon) @endif</span></div>
+                            <span>@if ($paket === 'open_time') dihitung saat selesai @else @rupiah($subSewa) @endif</span></div>
                     </div>
 
                     <div class="row">

@@ -16,14 +16,11 @@ class PesananMenuComponent extends Component
 
     public function render()
     {
-        abort_unless($this->isKasir() || $this->isPelanggan(), 403);
+        $this->hanyaKasir();
 
-        $query = PesananMenu::with(['users', 'detail.menu', 'transaksi.playstation'])->latest('id');
-        // Pelanggan hanya boleh melihat pesanannya sendiri
-        if ($this->isPelanggan()) {
-            $query->where('user_id', auth()->id());
-        }
-        $data['pesanan'] = $query->paginate(10);
+        $data['pesanan'] = PesananMenu::with(['users', 'detail.menu', 'transaksi.playstation'])
+            ->latest('id')
+            ->paginate(10);
 
         return view('livewire.pesanan-menu-component', $data);
     }

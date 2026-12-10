@@ -2,37 +2,41 @@
 
 namespace App\Livewire;
 
-use App\Models\Menu;
+use App\Livewire\Concerns\ChecksRole;
 use App\Models\Playstation;
 use App\Models\Transaksi;
-use App\Services\AddonService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\On;
 use Livewire\Component;
-use Livewire\WithoutUrlPagination;
-use Livewire\WithPagination;
 
+/**
+ * Form booking pelanggan. Dipakai sebagai modal di halaman PlayStation agar
+ * seluruh alur booking tetap memakai validasi, harga, dan locking yang sama.
+ */
 class TransaksiComponent extends Component
 {
-    use WithPagination, WithoutUrlPagination;
-    public $addPage, $lihatPage = false;
-    public $langkah = 1;                       // 1 = pilih waktu, 2 = paket, add-ons & identitas
+    use ChecksRole;
+
+    public $addPage = false;
+    public $langkah = 1;                       // 1 = pilih waktu, 2 = paket & identitas
     public $playstation_id;
     public $tanggal_Pemesanan;
     public $jam_mulai = '', $durasi_jam = '';
     public $paket = 'reguler';                 // reguler | paket_3_jam | open_time
     public $nama, $no_telp;
-    public $keranjang = [];                    // add-ons: [menu_id => jumlah]
     public $infoSlot;                          // null | 'tersedia' | 'bentrok' | 'melewati'
-    public $dataTransaksi = array();
     public $bookingTerakhir;                   // id transaksi yang baru dibuat
+    public $menyimpan = false;                 // guard anti-submit ganda
 
     public function mount()
     {
-        // Link dari Live Slot Board: /transaksi?unit=ID langsung membuka form unit tersebut
+        $this->hanyaPelanggan();
+
+        // Link dari landing/jadwal: /playstation?unit=ID langsung membuka form unit tersebut
         $id = (int) request()->query('unit');
-        if ($id && Playstation::whereKey($id)->exists()) {
-            $this->siapkanForm($id);
+        if ($id) {
+            $this->bukaBooking($id);
         }
     }
 
@@ -43,6 +47,13 @@ class TransaksiComponent extends Component
     protected function jamBuka(): int  { return (int) config('psone.jam_buka', 10); }
     protected function jamTutup(): int { return (int) config('psone.jam_tutup', 22); }
     protected function jamHemat(): int { return (int) config('psone.paket_hemat_jam', 3); }
+
+    protected function unitSedangDipakai($id): bool
+    {
+        $sekarang = now();
+
+        return Transaksi::bentrok($id, $sekarang->copy()->startOfMinute(), $sekarang->copy()->addMinute())->exists();
+    }
 
     /** Jam mulai yang bisa dipilih pada tanggal tertentu (jam yang sudah lewat tidak ikut). */
     protected function daftarJam($tanggal): array
@@ -92,7 +103,7 @@ class TransaksiComponent extends Component
     protected function siapkanForm($id): void
     {
         $ps = Playstation::findOrFail($id);
-        $this->reset(['nama', 'no_telp', 'jam_mulai', 'durasi_jam', 'infoSlot', 'keranjang']);
+        $this->reset(['nama', 'no_telp', 'jam_mulai', 'durasi_jam', 'infoSlot']);
         $this->resetValidation();
         $this->bookingTerakhir = null;
         $this->langkah = 1;
@@ -102,11 +113,9 @@ class TransaksiComponent extends Component
         $this->tanggal_Pemesanan = $this->daftarJam(now()->toDateString())
             ? now()->toDateString()
             : now()->addDay()->toDateString();
-        // Pelanggan: isi otomatis dari akun. Kasir (pelanggan walk-in): isi manual.
-        if (auth()->user()->role === 'pelanggan') {
-            $this->nama = auth()->user()->name;
-            $this->no_telp = auth()->user()->no_telp;
-        }
+        // Identitas pelanggan diisi otomatis dari akun.
+        $this->nama = auth()->user()->name;
+        $this->no_telp = auth()->user()->no_telp;
         $this->addPage = true;
     }
 
@@ -116,13 +125,7 @@ class TransaksiComponent extends Component
 
     public function render()
     {
-        $data['playstation'] = Playstation::paginate(5);
-
-        // Penanda unit yang sedang dipakai SAAT INI (unit tetap bisa dibooking untuk jam lain)
-        $sekarang = now();
-        $data['terisiSekarang'] = $data['playstation']->getCollection()->pluck('id')
-            ->filter(fn($id) => Transaksi::bentrok($id, $sekarang, $sekarang->copy()->addMinute())->exists())
-            ->all();
+        $this->hanyaPelanggan();
 
         // Pastikan hanya booking milik user yang sedang login yang ditampilkan
         $data['booking'] = $this->bookingTerakhir
@@ -147,19 +150,6 @@ class TransaksiComponent extends Component
         $data['hargaHemat'] = Transaksi::hargaSewa('paket_3_jam', $this->jamHemat(), $tarif);
         $data['subSewa'] = Transaksi::hargaSewa($this->paket, $this->durasiEfektif(), $tarif);
 
-        if ($this->addPage && $this->langkah === 2) {
-            $data['menuAddon'] = Menu::tersedia()->orderBy('kategori')->orderBy('nama')->get();
-            $data['itemKeranjang'] = Menu::whereIn('id', array_keys($this->keranjang))->get()->map(function ($m) {
-                $m->jumlah_pesan = (int) ($this->keranjang[$m->id] ?? 0);
-                $m->subtotal = $m->harga * $m->jumlah_pesan;
-                return $m;
-            });
-        } else {
-            $data['menuAddon'] = collect();
-            $data['itemKeranjang'] = collect();
-        }
-        $data['subAddon'] = (int) $data['itemKeranjang']->sum('subtotal');
-
         return view('livewire.transaksi-component', $data);
     }
 
@@ -167,15 +157,37 @@ class TransaksiComponent extends Component
     /*  Form                                                              */
     /* ------------------------------------------------------------------ */
 
+    #[On('buka-booking')]
+    public function bukaBooking($id): void
+    {
+        $this->hanyaPelanggan();
+        $id = (int) $id;
+        $ps = Playstation::find($id);
+
+        if (! $ps) {
+            session()->flash('error', 'Unit Playstation tidak ditemukan.');
+            $this->dispatch('scroll-ke', id: 'booking-result');
+            return;
+        }
+
+        if ($this->unitSedangDipakai($ps->id)) {
+            session()->flash('error', 'Unit sedang dipakai. Pilih unit lain yang tersedia.');
+            $this->dispatch('scroll-ke', id: 'booking-result');
+            return;
+        }
+
+        $this->siapkanForm($ps->id);
+        $this->dispatch('scroll-ke', id: 'form-booking');
+    }
+
     public function create($id)
     {
-        $this->siapkanForm($id);
-        $this->dispatch('scroll-ke', id: 'form-booking');
+        $this->bukaBooking($id);
     }
 
     public function batal()
     {
-        $this->reset(['addPage', 'langkah', 'keranjang', 'infoSlot']);
+        $this->reset(['addPage', 'langkah', 'infoSlot']);
         $this->resetValidation();
     }
 
@@ -227,6 +239,7 @@ class TransaksiComponent extends Component
 
     public function lanjut()
     {
+        $this->hanyaPelanggan();
         $buka = $this->jamBuka();
         $tutup = $this->jamTutup();
         $this->validate([
@@ -245,7 +258,7 @@ class TransaksiComponent extends Component
             return;
         }
         if (Transaksi::bentrok($this->playstation_id, $mulai, $mulai->copy()->addHour())->exists()) {
-            $this->addError('jam_mulai', 'Jam tersebut sudah dibooking. Cek Jadwal Unit untuk jam yang masih kosong.');
+            $this->addError('jam_mulai', 'Jam tersebut sudah dibooking. Pilih jam yang masih kosong.');
             return;
         }
         if ($this->paket === 'reguler' && $this->durasi_jam === '') {
@@ -262,47 +275,19 @@ class TransaksiComponent extends Component
     }
 
     /* ------------------------------------------------------------------ */
-    /*  Add-ons                                                           */
-    /* ------------------------------------------------------------------ */
-
-    public function tambahAddon($id)
-    {
-        $menu = Menu::tersedia()->find($id);
-        if (!$menu) {
-            unset($this->keranjang[$id]);
-            session()->flash('error', 'Menu sudah tidak tersedia.');
-            return;
-        }
-        $sekarang = (int) ($this->keranjang[$id] ?? 0);
-        if ($sekarang + 1 > $menu->stok) {
-            session()->flash('error', "Stok {$menu->nama} hanya tersisa {$menu->stok}.");
-            return;
-        }
-        $this->keranjang[$id] = $sekarang + 1;
-    }
-
-    public function kurangAddon($id)
-    {
-        if (!isset($this->keranjang[$id])) {
-            return;
-        }
-        $this->keranjang[$id]--;
-        if ($this->keranjang[$id] <= 0) {
-            unset($this->keranjang[$id]);
-        }
-    }
-
-    /* ------------------------------------------------------------------ */
     /*  Simpan booking                                                    */
     /* ------------------------------------------------------------------ */
 
     public function store()
     {
+        $this->hanyaPelanggan();
+
         $buka = $this->jamBuka();
         $tutup = $this->jamTutup();
         $maks = (int) config('psone.maks_durasi_jam', 8);
 
         $this->validate([
+            'playstation_id' => 'required|integer|exists:playstation,id',
             'nama' => 'required|max:100',
             'no_telp' => 'required|max:20',
             'paket' => 'required|in:reguler,paket_3_jam,open_time',
@@ -321,7 +306,12 @@ class TransaksiComponent extends Component
             'durasi_jam.max' => 'Durasi main maksimal ' . $maks . ' jam!',
         ]);
 
-        [$mulai, $selesai] = $this->rentangWaktu();
+        $rentang = $this->rentangWaktu();
+        if (! $rentang) {
+            $this->addError('jam_mulai', 'Jadwal main tidak valid.');
+            return;
+        }
+        [$mulai, $selesai] = $rentang;
 
         if ($mulai->lt(now()->startOfHour())) {
             $this->addError('jam_mulai', 'Jam mulai sudah lewat!');
@@ -332,20 +322,29 @@ class TransaksiComponent extends Component
             return;
         }
 
-        $ps = Playstation::findOrFail($this->playstation_id);
-        $durasi = $this->durasiEfektif();
-        $sewa = Transaksi::hargaSewa($this->paket, $durasi, (int) $ps->harga_sewa); // harga dari DB, bukan dari browser
+        if ($this->menyimpan) {
+            return;
+        }
+        $this->menyimpan = true;
 
         try {
-            $transaksi = DB::transaction(function () use ($ps, $mulai, $selesai, $durasi, $sewa) {
-                // Kunci baris unit supaya dua pemesan tidak bisa mengambil jam yang sama
-                Playstation::whereKey($ps->id)->lockForUpdate()->first();
+            $transaksi = DB::transaction(function () use ($mulai, $selesai) {
+                // Kunci baris unit supaya dua pemesan tidak bisa mengambil jam yang sama.
+                $ps = Playstation::whereKey($this->playstation_id)->lockForUpdate()->firstOrFail();
 
-                if (Transaksi::bentrok($ps->id, $mulai, $selesai)->exists()) {
-                    throw new \RuntimeException('Jam tersebut sudah dibooking. Cek Jadwal Unit untuk jam yang masih kosong.');
+                // Unit yang sedang dipakai saat ini tidak boleh dibooking.
+                if ($this->unitSedangDipakai($ps->id)) {
+                    throw new \RuntimeException('Unit sedang dipakai. Pilih unit lain yang tersedia.');
                 }
 
-                $t = Transaksi::create([
+                if (Transaksi::bentrok($ps->id, $mulai, $selesai)->exists()) {
+                    throw new \RuntimeException('Jam tersebut sudah dibooking. Pilih jam yang masih kosong.');
+                }
+
+                $durasi = $this->durasiEfektif();
+                $sewa = Transaksi::hargaSewa($this->paket, $durasi, (int) $ps->harga_sewa); // harga dari DB
+
+                return Transaksi::create([
                     'user_id' => auth()->user()->id,
                     'playstation_id' => $ps->id,
                     'paket' => $this->paket,
@@ -360,32 +359,24 @@ class TransaksiComponent extends Component
                     'Metode_pembayaran' => null, // dipilih saat billing
                     'status' => 'proses',
                 ]);
-
-                $addon = AddonService::buat($t, $this->keranjang);
-                if ($addon > 0) {
-                    $t->update(['total_addon' => $addon]);
-                }
-                return $t;
             });
         } catch (\RuntimeException $e) {
             session()->flash('error', $e->getMessage());
             return;
+        } finally {
+            $this->menyimpan = false;
         }
 
         $transaksi->load('playstation');
-        $urlWa = auth()->user()->role === 'pelanggan' ? $transaksi->waKasirUrl() : null;
+        $urlWa = $transaksi->waKasirUrl();
 
         $this->dispatch('lihat-transaksi');
         $this->reset();
         $this->bookingTerakhir = $transaksi->id;
         session()->flash('success', 'Booking berhasil dibuat dan menunggu konfirmasi kasir.');
+        $this->dispatch('scroll-ke', id: 'booking-result');
         if ($urlWa) {
-            $this->dispatch('buka-wa', url: $urlWa); // coba buka WhatsApp otomatis; tombol manual tetap tersedia
+            $this->dispatch('buka-wa', url: $urlWa);
         }
-    }
-    public function lihat()
-    {
-        $this->dataTransaksi['transaksi'] = Transaksi::paginate(10);
-        $this->lihatPage = true;
     }
 }

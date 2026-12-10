@@ -2,11 +2,10 @@
 <section class="rgh-section rgh-section-alt" id="menu">
     <div class="rgh-container">
         <div class="rgh-section-head rgh-reveal">
-            <span class="rgh-kicker">Menu &amp; add-on</span>
+            <span class="rgh-kicker">Menu</span>
             <h2 class="rgh-section-title">Teman main, <span>teman ngemil.</span></h2>
             <p class="rgh-section-lead">
-                Makanan dan minuman yang tersedia di {{ config('psone.nama_usaha') }}.
-                Tambahkan ke booking saat mengisi form.
+                Menu tersedia untuk menemani pengalaman bermain Anda.
             </p>
         </div>
 
@@ -40,7 +39,7 @@
                                         @endif
                                         <div class="rgh-menu-meta">
                                             <strong>Rp {{ number_format($item->harga, 0, ',', '.') }}</strong>
-                                            <span>Stok {{ $item->stok }}</span>
+                                            <span>{{ ucfirst($item->kategori ?? $key) }}</span>
                                         </div>
                                     </div>
                                 </article>

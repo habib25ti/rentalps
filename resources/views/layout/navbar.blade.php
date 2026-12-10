@@ -11,6 +11,10 @@
         'menu' => ['Menu', 'Stok', 'Operasional'],
         'pesanan' => ['Pesanan', 'Antrean', 'Operasional'],
     ];
+    if (auth()->user()->role === 'pelanggan') {
+        $halaman['playstation'] = ['Playstation', 'Pilih unit & booking', 'Rental'];
+        $halaman['transaksi'] = ['Riwayat Rental', 'Transaksi rental Anda', 'Rental'];
+    }
     [$judulHalaman, $deskripsiHalaman, $grupHalaman] = $halaman[$ruteAktif] ?? ['Dashboard', 'Ringkasan', 'Utama'];
 @endphp
 <nav class="navbar navbar-expand app-navbar bg-white navbar-light sticky-top px-4 py-0">

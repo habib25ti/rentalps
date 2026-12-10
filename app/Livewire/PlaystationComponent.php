@@ -23,17 +23,31 @@ class PlaystationComponent extends Component
     {
         if ($this->isKasir()) {
             $data['playstation'] = Playstation::paginate(10);
+            $data['terisiSekarang'] = [];
         } else {
-            // Pelanggan hanya melihat unit yang kosong saat ini (tidak sedang dibooking / dipakai)
-            $sekarang = now();
-            $terisi = Transaksi::tumpang($sekarang, $sekarang->copy()->addMinute())->pluck('playstation_id');
-            $data['playstation'] = Playstation::whereNotIn('id', $terisi)->paginate(10);
+            // Pelanggan melihat semua unit; unit yang sedang dipakai tetap tampil
+            // dengan status tidak tersedia dan tombol booking dinonaktifkan.
+            $sekarang = now()->startOfMinute();
+            $data['playstation'] = Playstation::orderBy('Type')->orderBy('no_seri')->paginate(9);
+            $data['terisiSekarang'] = Transaksi::tumpang($sekarang, $sekarang->copy()->addMinute())
+                ->pluck('playstation_id')
+                ->all();
         }
         // Tipe berasal dari data default seeder, bukan input bebas kasir.
         $data['types'] = PlaystationSeeder::types();
 
         return view('livewire.playstation-component', $data);
     }
+    /** Pelanggan: minta komponen booking membuka modal untuk unit ini. */
+    public function bukaBooking($id): void
+    {
+        if (! $this->isPelanggan()) {
+            return;
+        }
+
+        $this->dispatch('buka-booking', id: (int) $id);
+    }
+
     public function create()
     {
         $this->hanyaKasir();

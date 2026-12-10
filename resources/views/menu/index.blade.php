@@ -2,10 +2,6 @@
 @section('title', 'Menu - ' . config('psone.nama_usaha'))
 
 @section('content')
-    {{-- Kasir: kelola menu (CRUD). Pelanggan: lihat menu tersedia & memesan. --}}
-    @if (auth()->user()->role === 'kasir')
-        @livewire('menu-component')
-    @else
-        @livewire('pesan-menu-component')
-    @endif
+    {{-- Menu hanya dikelola kasir. Pelanggan melihat menu sebagai konten promosi di Landing Page. --}}
+    @livewire('menu-component')
 @endsection
