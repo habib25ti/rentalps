@@ -53,10 +53,6 @@ Route::get('menu', function(){
     return view('menu.index');
 })->name('menu')->middleware(['auth', 'role:kasir']);
 
-// Pesanan menu: hanya kasir yang mengelola antrean & status pesanan.
-Route::get('pesanan', function(){
-    return view('pesanan.index');
-})->name('pesanan')->middleware(['auth', 'role:kasir']);
 
 // Live Slot Board & Katalog: bisa dibuka tanpa login (tidak menampilkan data pribadi)
 Route::get('jadwal', function(){

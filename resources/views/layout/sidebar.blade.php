@@ -57,9 +57,6 @@
                 <a href="{{ route('menu') }}" class="app-nav-link {{ $ruteAktif == 'menu' ? 'active' : '' }}" @if ($ruteAktif == 'menu') aria-current="page" @endif>
                     <i class="fa fa-utensils" aria-hidden="true"></i><span>Menu</span>
                 </a>
-                <a href="{{ route('pesanan') }}" class="app-nav-link {{ $ruteAktif == 'pesanan' ? 'active' : '' }}" @if ($ruteAktif == 'pesanan') aria-current="page" @endif>
-                    <i class="fa fa-receipt" aria-hidden="true"></i><span>Pesanan</span>
-                </a>
                 <p class="app-nav-label">Administrasi</p>
                 <a href="{{ route('laporan') }}" class="app-nav-link {{ $ruteAktif == 'laporan' ? 'active' : '' }}" @if ($ruteAktif == 'laporan') aria-current="page" @endif>
                     <i class="fa fa-file-invoice-dollar" aria-hidden="true"></i><span>Laporan</span>
