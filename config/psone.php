@@ -5,7 +5,7 @@ return [
     'nama_usaha' => env('PSONE_NAMA', 'Ronda Game House'),
 
     // Informasi publik (landing page, kontak, footer)
-    'wa_kasir' => env('PSONE_WA_KASIR', '622173693317'),
+    'wa_kasir' => env('PSONE_WA_KASIR', '+6281378653084'),
     'alamat' => env('PSONE_ALAMAT', 'Jl. Yos Sudarso No.149, Meranti Pandak, Rumbai, Pekanbaru City, Riau 28154, Indonesia'),
     'instagram' => env('PSONE_INSTAGRAM', 'https://www.instagram.com/rondagamehouse/?hl=en'),
 

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>auth probe</title>
+<style>
+  body { margin: 0; font-family: monospace; }
+  iframe { display: block; border: 0; }
+  #desktop { width: 1200px; height: 800px; }
+  #mobile { width: 390px; height: 844px; }
+</style>
+</head>
+<body>
+<iframe id="desktop" src="/login"></iframe>
+<iframe id="mobile" src="/login"></iframe>
+<pre id="out">pending</pre>
+<script>
+(function () {
+  'use strict';
+  var results = { ready: false, errors: [] };
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function isReady(frame) {
+    var win = frame.contentWindow;
+    if (!win) return false;
+    var doc = win.document;
+    if (!doc || doc.readyState !== 'complete') return false;
+    if (win.location.pathname !== '/login') return false;
+    var shell = doc.getElementById('authShell');
+    var login = doc.querySelector('.auth-form-panel--login');
+    var aside = doc.querySelector('.auth-aside');
+    if (!shell || !login || !aside) return false;
+    var a = win.getComputedStyle(aside);
+    var l = win.getComputedStyle(login);
+    return l.display === 'flex' && a.position !== 'static' && a.transitionDuration !== undefined;
+  }
+
+  async function ready(frame, tag) {
+    for (var i = 0; i < 200; i++) {
+      if (isReady(frame)) { await wait(200); return; }
+      await wait(50);
+    }
+    throw new Error('frame not ready: ' + tag);
+  }
+
+  function snapBox(el) {
+    if (!el) return null;
+    var r = el.getBoundingClientRect();
+    return { left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) };
+  }
+
+  function disableMotion(doc) {
+    var style = doc.createElement('style');
+    style.textContent = '*,*::before,*::after{transition:none !important;animation:none !important;}';
+    doc.head.appendChild(style);
+    return style;
+  }
+
+  function animations(doc) {
+    return doc.getAnimations()
+      .filter(function (animation) { return animation.playState === 'running'; })
+      .map(function (animation) {
+        return {
+          property: animation.transitionProperty || animation.animationName || '',
+          duration: animation.effect ? animation.effect.getTiming().duration : null,
+          easing: animation.effect ? animation.effect.getTiming().easing : null
+        };
+      });
+  }
+
+  function state(frame) {
+    var win = frame.contentWindow;
+    var doc = win.document;
+    var shell = doc.getElementById('authShell');
+    var aside = doc.querySelector('.auth-aside');
+    var loginPanel = doc.querySelector('.auth-form-panel--login');
+    var registerPanel = doc.querySelector('.auth-form-panel--register');
+    var loginCopy = doc.querySelector('[data-auth-content="login"]');
+    var registerCopy = doc.querySelector('[data-auth-content="register"]');
+    var compact = doc.querySelector('[data-auth-compact]');
+    var a = win.getComputedStyle(aside);
+    var lp = win.getComputedStyle(loginPanel);
+    var rp = win.getComputedStyle(registerPanel);
+    var rect = shell.getBoundingClientRect();
+    var active = doc.activeElement;
+
+    return {
+      path: win.location.pathname,
+      title: doc.title,
+      shellClass: shell.className,
+      mode: shell.getAttribute('data-auth-mode'),
+      shell: snapBox(shell),
+      centeredX: Math.abs((rect.left + rect.width / 2) - win.innerWidth / 2) < 2,
+      centeredY: Math.abs((rect.top + rect.height / 2) - win.innerHeight / 2) < 2,
+      aside: {
+        position: a.position,
+        width: Math.round(aside.getBoundingClientRect().width),
+        transform: a.transform,
+        transitionDuration: a.transitionDuration
+      },
+      loginPanel: {
+        display: lp.display,
+        visibility: lp.visibility,
+        opacity: lp.opacity,
+        pointerEvents: lp.pointerEvents,
+        inert: loginPanel.inert,
+        ariaHidden: loginPanel.getAttribute('aria-hidden')
+      },
+      registerPanel: {
+        display: rp.display,
+        visibility: rp.visibility,
+        opacity: rp.opacity,
+        pointerEvents: rp.pointerEvents,
+        inert: registerPanel.inert,
+        ariaHidden: registerPanel.getAttribute('aria-hidden')
+      },
+      copy: {
+        loginInert: loginCopy.inert,
+        loginHidden: loginCopy.getAttribute('aria-hidden'),
+        registerInert: registerCopy.inert,
+        registerHidden: registerCopy.getAttribute('aria-hidden')
+      },
+      compact: compact ? compact.textContent.trim() : null,
+      activeElement: active ? (active.id || active.tagName) : null,
+      overflowX: doc.body.scrollWidth > win.innerWidth || doc.documentElement.scrollWidth > win.innerWidth,
+      bodyScrollWidth: doc.body.scrollWidth,
+      viewportWidth: win.innerWidth
+    };
+  }
+
+  function listenErrors(frame, tag) {
+    var win = frame.contentWindow;
+    win.addEventListener('error', function (e) {
+      results.errors.push(tag + ': ' + (e.message || 'error'));
+    });
+    win.addEventListener('unhandledrejection', function (e) {
+      results.errors.push(tag + ': unhandled rejection ' + e.reason);
+    });
+  }
+
+  async function run() {
+    var desktop = document.getElementById('desktop');
+    var mobile = document.getElementById('mobile');
+    var out = document.getElementById('out');
+
+    await ready(desktop, 'desktop');
+    await ready(mobile, 'mobile');
+
+    var dwin = desktop.contentWindow;
+    var ddoc = desktop.contentDocument;
+    var mwin = mobile.contentWindow;
+    var mdoc = mobile.contentDocument;
+
+    listenErrors(desktop, 'desktop');
+    listenErrors(mobile, 'mobile');
+
+    results.desktop_initial = state(desktop);
+
+    dwin.__probeSentinel = 123;
+    mwin.__probeSentinel = 456;
+
+    // Desktop: login -> register
+    var toRegister = ddoc.querySelector('.auth-switch [data-auth-switch="register"]');
+    results.desktop_registerTriggerFound = !!toRegister;
+    if (toRegister) toRegister.click();
+    await wait(40);
+
+    results.desktop_forwardAnimations = animations(ddoc);
+
+    await wait(460); // let the 360ms focus timer fire
+
+    var noMotion = disableMotion(ddoc);
+    await wait(80);
+
+    results.desktop_register = state(desktop);
+    results.desktop_register.noReload = dwin.__probeSentinel === 123;
+    results.desktop_register.sameSizeAsInitial =
+      results.desktop_register.shell.width === results.desktop_initial.shell.width &&
+      results.desktop_register.shell.height === results.desktop_initial.shell.height;
+
+    // Desktop: register -> login (reverse, re-enable transitions first)
+    noMotion.remove();
+    await wait(60);
+    var toLogin = ddoc.querySelector('.auth-aside [data-auth-switch="login"]');
+    results.desktop_loginTriggerFound = !!toLogin;
+    if (toLogin) toLogin.click();
+    await wait(40);
+
+    results.desktop_reverseAnimations = animations(ddoc);
+
+    await wait(460);
+    disableMotion(ddoc);
+    await wait(80);
+
+    results.desktop_backToLogin = state(desktop);
+    results.desktop_backToLogin.noReload = dwin.__probeSentinel === 123;
+
+    // Mobile initial
+    results.mobile_initial = state(mobile);
+
+    // Mobile: login -> register
+    var mToRegister = mdoc.querySelector('.auth-form-panel--login [data-auth-switch="register"]');
+    results.mobile_registerTriggerFound = !!mToRegister;
+    if (mToRegister) mToRegister.click();
+    await wait(120);
+
+    results.mobile_register = state(mobile);
+    results.mobile_register.noReload = mwin.__probeSentinel === 456;
+
+    // Mobile: register -> login
+    var mToLogin = mdoc.querySelector('.auth-form-panel--register [data-auth-switch="login"]');
+    results.mobile_loginTriggerFound = !!mToLogin;
+    if (mToLogin) mToLogin.click();
+    await wait(120);
+
+    results.mobile_backToLogin = state(mobile);
+    results.mobile_backToLogin.noReload = mwin.__probeSentinel === 456;
+
+    results.ready = true;
+    out.textContent = JSON.stringify(results, null, 2);
+  }
+
+  run().catch(function (error) {
+    results.ready = true;
+    results.fatal = String(error && error.stack ? error.stack : error);
+    document.getElementById('out').textContent = JSON.stringify(results, null, 2);
+  });
+})();
+</script>
+</body>
+</html>

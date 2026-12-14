@@ -1,5 +1,6 @@
 /* =====================================================================
    Ronda Game House — Auth interactions
+   - slide between login and register without a page reload
    - show/hide password
    - inline validation states (server validation remains authoritative)
    - submit loading state
@@ -128,4 +129,86 @@
             if (label) label.textContent = defaultLabel;
         });
     });
+
+    // -----------------------------------------------------------------
+    // Login / register slide (no page reload)
+    // -----------------------------------------------------------------
+    var shell = document.getElementById('authShell');
+
+    if (shell) {
+        var panels = Array.prototype.slice.call(shell.querySelectorAll('[data-auth-panel]'));
+        var asideContents = Array.prototype.slice.call(shell.querySelectorAll('[data-auth-content]'));
+        var compactTag = shell.querySelector('[data-auth-compact]');
+        var currentMode = shell.getAttribute('data-auth-mode') === 'register' ? 'register' : 'login';
+        var canAnimate = !window.matchMedia('(max-width: 820px)').matches;
+
+        function modeFromUrl() {
+            return /\/register\/?$/.test(window.location.pathname) ? 'register' : 'login';
+        }
+
+        function syncPanels(mode) {
+            panels.forEach(function (panel) {
+                var isActive = panel.getAttribute('data-auth-panel') === mode;
+                panel.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+                panel.inert = !isActive;
+            });
+
+            asideContents.forEach(function (content) {
+                var isActive = content.getAttribute('data-auth-content') === mode;
+                content.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+                content.inert = !isActive;
+            });
+
+            if (compactTag) {
+                compactTag.textContent = mode === 'register' ? 'Daftar akun' : 'Masuk akun';
+            }
+        }
+
+        function focusActiveField() {
+            var panel = shell.querySelector('[data-auth-panel="' + currentMode + '"]');
+            if (!panel) return;
+            var input = panel.querySelector('.auth-input');
+            if (input) input.focus({ preventScroll: true });
+        }
+
+        function setMode(mode, options) {
+            options = options || {};
+            if (mode !== 'login' && mode !== 'register') return;
+            if (mode === currentMode && !options.force) return;
+
+            currentMode = mode;
+            shell.setAttribute('data-auth-mode', mode);
+            shell.classList.toggle('is-register', mode === 'register');
+            syncPanels(mode);
+
+            var title = shell.getAttribute(mode === 'register' ? 'data-title-register' : 'data-title-login');
+            if (title) document.title = title;
+
+            if (options.push && window.history && window.history.pushState) {
+                var url = shell.getAttribute(mode === 'register' ? 'data-register-url' : 'data-login-url');
+                if (url) {
+                    window.history.pushState({ authMode: mode }, '', url);
+                }
+            }
+
+            if (options.focus) {
+                window.setTimeout(focusActiveField, canAnimate ? 360 : 0);
+            }
+        }
+
+        // Make the initial server-rendered state consistent.
+        syncPanels(currentMode);
+
+        shell.addEventListener('click', function (event) {
+            var trigger = event.target.closest ? event.target.closest('[data-auth-switch]') : null;
+            if (!trigger) return;
+            event.preventDefault();
+            setMode(trigger.getAttribute('data-auth-switch'), { push: true, focus: true });
+        });
+
+        window.addEventListener('popstate', function () {
+            canAnimate = !window.matchMedia('(max-width: 820px)').matches;
+            setMode(modeFromUrl(), { push: false, focus: false });
+        });
+    }
 })();
