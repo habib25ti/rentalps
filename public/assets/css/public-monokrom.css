@@ -1,0 +1,9 @@
+/* Navbar dan latar halaman pengunjung (belum login) */
+html, body.app-body.public-body { background: #050505 !important; color: #fff; }
+body.public-body > .navbar.public-nav { background: #121212 !important; border-bottom: 1px solid rgba(255,255,255,.12); box-shadow: none !important; }
+body.public-body .public-nav .navbar-brand { color: #fff !important; }
+body.public-body .public-nav .nav-link { color: #a3a3a3 !important; }
+body.public-body .public-nav .nav-link:hover, body.public-body .public-nav .nav-link.active { color: #fff !important; }
+body.public-body .public-nav .btn-light { background: #fff !important; border-color: #fff !important; color: #050505 !important; }
+body.public-body .public-nav .btn-outline-light { background: transparent !important; border-color: rgba(255,255,255,.4) !important; color: #fff !important; }
+body.public-body .public-nav .btn-outline-light:hover { background: #fff !important; color: #050505 !important; }

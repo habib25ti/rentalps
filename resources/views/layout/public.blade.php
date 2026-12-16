@@ -12,19 +12,22 @@
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
     @include('layout.animasi-head')
     @livewireStyles
+    {{-- Tema monokrom yang sama dengan dashboard; harus dimuat paling akhir --}}
+    <link href="{{ asset('assets/css/dashboard.css') }}?v=1" rel="stylesheet">
+    <link href="{{ asset('assets/css/public-monokrom.css') }}?v=1" rel="stylesheet">
 </head>
 
-<body class="public-body">
-    <nav class="navbar navbar-expand navbar-light bg-white shadow-sm px-4">
-        <a href="{{ route('landing') }}" class="navbar-brand text-primary fw-bold">
+<body class="app-body public-body">
+    <nav class="navbar navbar-expand navbar-dark public-nav px-4">
+        <a href="{{ route('landing') }}" class="navbar-brand fw-bold">
             <i class="fa fa-gamepad me-2"></i>{{ config('psone.nama_usaha') }}
         </a>
         <div class="navbar-nav ms-auto align-items-center">
             <a href="{{ route('landing') }}" class="nav-item nav-link">Beranda</a>
             <a href="{{ route('katalog') }}" class="nav-item nav-link {{ request()->routeIs('katalog') ? 'active' : '' }}">Katalog</a>
             <a href="{{ route('jadwal') }}" class="nav-item nav-link {{ request()->routeIs('jadwal') ? 'active' : '' }}">Jadwal Unit</a>
-            <a href="{{ route('login') }}" class="btn btn-sm btn-primary ms-2">Login</a>
-            <a href="{{ route('register') }}" class="btn btn-sm btn-outline-primary ms-2">Daftar</a>
+            <a href="{{ route('login') }}" class="btn btn-sm btn-light ms-2">Login</a>
+            <a href="{{ route('register') }}" class="btn btn-sm btn-outline-light ms-2">Daftar</a>
         </div>
     </nav>
 
